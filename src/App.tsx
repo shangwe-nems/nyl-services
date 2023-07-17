@@ -4,6 +4,7 @@ import {
   BsArrowLeft,
   BsArrowRight,
   BsClock,
+  BsEnvelopeAt,
   BsEnvelopeDash,
   BsFacebook,
   BsInstagram,
@@ -11,6 +12,7 @@ import {
   BsPhone,
   BsPhoneFlip,
   BsQuote,
+  BsTelephone,
   BsTwitter,
 } from "react-icons/bs";
 
@@ -20,7 +22,7 @@ function App() {
       <div className="testimony-main-container">
         <div className="testimony-header">
           <div className="testimony-header-content">
-            <img src="/vite.svg" alt="" />
+            <img src="/31.jpg" alt="" />
             <div className="testimony-title">
               <h6>Kadin Herwitz</h6>
               <p>Fuel Company</p>
@@ -44,7 +46,31 @@ function App() {
       <div className="testimony-main-container">
         <div className="testimony-header">
           <div className="testimony-header-content">
-            <img src="/vite.svg" alt="" />
+            <img src="/41.jpg" alt="" />
+            <div className="testimony-title">
+              <h6>Kadin Herwitz</h6>
+              <p>Fuel Company</p>
+            </div>
+          </div>
+          <span>
+            <BsQuote color="#ffffff" size={32} />
+          </span>
+        </div>
+        <p>
+          Lorem ipsum dolor sit amet consectetur. Id sed id nulla felis
+          porttitor erat est tincidunt. Pulvinar ut fringilla ante viverra non.
+          Leo blandit accumsan donec laoreet diam ultrices. Urna quis volutpat
+          vitae amet enim sagittis dolor. Id at mattis risus dolor tortor.
+          Euismod non quam turpis sit nam sed nulla. Sit.
+        </p>
+        <div className="stars">stars</div>
+      </div>
+    </div>,
+    <div className="testimony">
+      <div className="testimony-main-container">
+        <div className="testimony-header">
+          <div className="testimony-header-content">
+            <img src="/63.jpg" alt="" />
             <div className="testimony-title">
               <h6>Kadin Herwitz</h6>
               <p>Fuel Company</p>
@@ -365,12 +391,12 @@ function App() {
               <h4>Ce que disent nos clients</h4>
             </div>
             <div className="testi-action">
-              <button>
-                <BsArrowLeft color="#ffffff" size={28} />
+              {/* <button className="alice-carousel__prev-btn">
+                <BsArrowLeft color="#ffffff" size={18} />
               </button>
               <button>
-                <BsArrowRight color="#ffffff" size={28} />
-              </button>
+                <BsArrowRight color="#ffffff" size={18} />
+              </button> */}
             </div>
           </div>
           <div className="testi-monies">
@@ -443,54 +469,77 @@ function App() {
 
       <section className="contact">
         <div className="inner-container">
-          <div>
+          <div className="contact-left">
+            <span>Nos contacts</span>
             <h4>Get in touch with us</h4>
             <p>
               Leverage agile frameworks to provide a robust synopsis for
               strategy foster collaborative thinking to further the overall
               value.
             </p>
-            <div>
-              <div>
-                <span>
-                  <BsPhone />
-                </span>
-                <div>
+            <div className="contact-info">
+              <div className="contact-info-section">
+                <div className="icon-container">
+                  <BsEnvelopeAt size={24} />
+                </div>
+                <div className="contact-info-data">
                   <h6>Email</h6>
                   <p>contact@nyl-services.com</p>
                 </div>
               </div>
 
-              <div>
-                <span>
-                  <BsPhone />
-                </span>
-                <div>
+              <div className="contact-info-section">
+                <div className="icon-container">
+                  <BsTelephone size={24} />
+                </div>
+                <div className="contact-info-data">
                   <h6>Call Us</h6>
                   <p>(00) 112 354 878</p>
                 </div>
               </div>
 
-              <div>
-                <span>
-                  <BsPhone />
-                </span>
-                <div>
+              <div className="contact-info-section">
+                <div className="icon-container">
+                  <BsClock size={24} />
+                </div>
+                <div className="contact-info-data">
                   <h6>Mon - Sat 9.00 - 18.00</h6>
                   <p>Sunday Closed</p>
                 </div>
               </div>
             </div>
           </div>
-          <div>
+          <div className="contact-right">
             <form>
-              <input type="text" />
-              <input type="text" />
-              <input type="text" />
-              <input type="text" />
-              <textarea />
+              <div className="input-row">
+                <input type="text" placeholder="Your name*" />
+                <input type="text" placeholder="Email*" />
+              </div>
+              <div className="input-row">
+                <input type="text" placeholder="Phone Number*" />
+                <input type="text" placeholder="City*" />
+              </div>
+
+              <div className="input-area">
+                <textarea placeholder="Your message*" />
+              </div>
+
               <button>Send message</button>
             </form>
+          </div>
+        </div>
+      </section>
+
+      <section className="partners">
+        <div className="inner-container">
+          <span>Nos partenaires</span>
+          <h4>Ils nous font confiance</h4>
+          <p>
+            Leverage agile frameworks to provide a robust synopsis for strategy
+            foster collaborative thinking to further the overall value.
+          </p>
+          <div>
+            <img src="" alt="" />
           </div>
         </div>
       </section>
