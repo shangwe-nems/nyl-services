@@ -1,16 +1,12 @@
 import AliceCarousel from "react-alice-carousel";
 import {
   Bs1Square,
-  BsArrowLeft,
-  BsArrowRight,
   BsClock,
   BsEnvelopeAt,
-  BsEnvelopeDash,
   BsFacebook,
   BsInstagram,
   BsLinkedin,
   BsPhone,
-  BsPhoneFlip,
   BsQuote,
   BsTelephone,
   BsTwitter,
@@ -100,7 +96,7 @@ function App() {
           <div className="header-info">
             <div className="header-info-item">
               <span>
-                <BsEnvelopeDash color="#ffffff" size={22.3} />
+                <BsEnvelopeAt color="#ffffff" size={22.3} />
               </span>
               <div className="header-info-item-content">
                 <h6>Email</h6>
@@ -110,7 +106,7 @@ function App() {
 
             <div className="header-info-item">
               <span>
-                <BsPhoneFlip color="#ffffff" size={22.3} />
+                <BsTelephone color="#ffffff" size={22.3} />
               </span>
               <div className="header-info-item-content">
                 <h6>Call Us</h6>
@@ -383,6 +379,29 @@ function App() {
 
       <section className="background-cover"></section>
 
+      <section className="partners">
+        <div className="inner-container">
+          <span>Nos partenaires</span>
+          <h4>Ils nous font confiance</h4>
+          <p>
+            Leverage agile frameworks to provide a robust synopsis for strategy
+            foster collaborative thinking to further the overall value.
+          </p>
+          <div className="partner-list">
+            <img src="partner1.JPEG" alt="" />
+            <img src="partner1.JPG" alt="" />
+            <img src="partner1.PNG" alt="" />
+            <img src="partner2.JPG" alt="" />
+            <img src="partner7.JPG" alt="" />
+            <img src="partner3.JPG" alt="" />
+            <img src="partner4.JPG" alt="" />
+            <img src="partner5.JPG" alt="" />
+            <img src="partner6.JPG" alt="" />
+            <img src="partner2.PNG" alt="" />
+          </div>
+        </div>
+      </section>
+
       <section className="testimonies">
         <div className="inner-container">
           <div className="testi-header">
@@ -426,7 +445,7 @@ function App() {
           </div>
           <div className="team-container">
             <div className="team-item">
-              <img src="./bg4.jpg" alt="" />
+              <img src="./31.jpg" alt="" />
               <div className="team-social-media">
                 <BsTwitter size={24} color="#ffffff" />
                 <BsFacebook size={24} color="#ffffff" />
@@ -439,7 +458,7 @@ function App() {
             </div>
 
             <div className="team-item">
-              <img src="./bg4.jpg" alt="" />
+              <img src="./41.jpg" alt="" />
               <div className="team-social-media">
                 <BsTwitter size={24} color="#ffffff" />
                 <BsFacebook size={24} color="#ffffff" />
@@ -452,7 +471,7 @@ function App() {
             </div>
 
             <div className="team-item">
-              <img src="./bg4.jpg" alt="" />
+              <img src="./63.jpg" alt="" />
               <div className="team-social-media">
                 <BsTwitter size={24} color="#ffffff" />
                 <BsFacebook size={24} color="#ffffff" />
@@ -530,104 +549,106 @@ function App() {
         </div>
       </section>
 
-      <section className="partners">
-        <div className="inner-container">
-          <span>Nos partenaires</span>
-          <h4>Ils nous font confiance</h4>
-          <p>
-            Leverage agile frameworks to provide a robust synopsis for strategy
-            foster collaborative thinking to further the overall value.
-          </p>
-          <div>
-            <img src="" alt="" />
-          </div>
-        </div>
-      </section>
-
       <section className="bg-img2"></section>
 
-      <footer className="footer">
+      <section className="footer">
+        <div className="inner-container-title">
+          <div className="inner-container-wrapper">
+            <div className="title-logo">
+              <img src="./logo2.png" alt="" />
+            </div>
+            <div className="title-pages">
+              <h6>Pages</h6>
+            </div>
+            <div className="title-subs">
+              <h6>Subscribe</h6>
+            </div>
+          </div>
+        </div>
         <div className="inner-container">
-          <div>
-            <img src="./vite.svg" alt="" />
-            <p>
-              Lorem ipsum dolor sit amet consectetur. Semper maecenas pretium at
-              commodo sem. Luctus quisque urna egestas et viverra varius. Arcu
-              facilisis nisl non et.
-            </p>
-            <div>
-              <div>
-                <span>
-                  <BsPhone />
-                </span>
-                <div>
-                  <h6>Email</h6>
-                  <p>contact@nyl-services.com</p>
+          <div className="inner-container-wrapper">
+            <div className="footer-section1">
+              <p>
+                Lorem ipsum dolor sit amet consectetur. Semper maecenas pretium
+                at commodo sem. Luctus quisque urna egestas et viverra varius.
+                Arcu facilisis nisl non et.
+              </p>
+              <div className="footer-items">
+                <div className="footer-item-wrapper">
+                  <div className="footer-item-icon">
+                    <BsEnvelopeAt size={24} />
+                  </div>
+                  <div className="footer-item-content">
+                    <h6>Email</h6>
+                    <p>contact@nyl-services.com</p>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <span>
-                  <BsPhone />
-                </span>
-                <div>
-                  <h6>Email</h6>
-                  <p>contact@nyl-services.com</p>
+                <div className="footer-item-wrapper">
+                  <div className="footer-item-icon">
+                    <BsTelephone size={24} />
+                  </div>
+                  <div className="footer-item-content">
+                    <h6>Call Us</h6>
+                    <p>(+243) 999 000 000</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div>
-            <h6>Pages</h6>
-            <ul>
-              <li>
-                <a href="#">About Us</a>
-              </li>
-              <li>
-                <a href="#">Our team</a>
-              </li>
-              <li>
-                <a href="#">Our Project</a>
-              </li>
-              <li>
-                <a href="#">Pricing</a>
-              </li>
-              <li>
-                <a href="#">Contact</a>
-              </li>
-            </ul>
-          </div>
+            <div className="footer-section2">
+              <ul>
+                <li>
+                  <a href="#">About Us</a>
+                </li>
+                <li>
+                  <a href="#">Our team</a>
+                </li>
+                <li>
+                  <a href="#">Our Project</a>
+                </li>
+                <li>
+                  <a href="#">Pricing</a>
+                </li>
+                <li>
+                  <a href="#">Contact</a>
+                </li>
+              </ul>
+            </div>
 
-          <div>
-            <h6>Subscribe</h6>
-            <input type="text" placeholder="Email here*" />
-            <button>Send</button>
-            <ul>
-              <li>
-                <a href="#">
-                  <BsLinkedin />
-                </a>
-              </li>
-              <li>
-                <a href="#">
-                  <BsTwitter />
-                </a>
-              </li>
-              <li>
-                <a href="#">
-                  <BsFacebook />
-                </a>
-              </li>
-            </ul>
+            <div className="footer-section3">
+              <input type="text" placeholder="Email here*" />
+              <div className="actions-media">
+                <button>Send now</button>
+                <ul>
+                  <li>
+                    <a href="#">
+                      <BsLinkedin size={24} />
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#">
+                      <BsTwitter size={24} />
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#">
+                      <BsFacebook size={24} />
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
-        <div>
+
+        <div className="copyright">
           <p>
-            Copyright &#169; {new Date().getFullYear()} Tout droits reservés
+            Copyright &#169; {new Date().getFullYear()} Tout droits reservés |
+            Designed by D-CCB
           </p>
         </div>
-      </footer>
+      </section>
     </>
   );
 }
