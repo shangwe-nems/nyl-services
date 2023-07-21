@@ -167,7 +167,7 @@ body {
       span {
         background-color: rgb(38, 42, 62, 0.5);
         color: #fff;
-        font-size: 12px;
+        font-size: 14px;
         font-family: Bahnschrift;
         padding: 4px 8px;
         border-left: 8px solid #0f9450;
@@ -243,7 +243,8 @@ body {
 
   .inner-container {
     width: 1200px;
-    padding-block: 64px;
+    padding-block: 84px;
+    margin-top: 42px;
     display: inline-flex;
     flex-wrap: wrap;
 
@@ -252,7 +253,7 @@ body {
       span {
         background-color: rgba(138, 140, 151, 0.2);
         color: #262a3e;
-        font-size: 12px;
+        font-size: 14px;
         font-family: Bahnschrift;
         padding: 4px 8px;
         border-left: 8px solid #0f9450;
@@ -289,12 +290,15 @@ body {
           h4 {
             color: #262a3e;
             margin-bottom: 12px;
+            font-size: 18px;
           }
 
           p {
             color: #4e4e4e;
             line-height: normal;
+
             font-family: Bahnschrift;
+            font-size: 16px;
           }
 
           ul {
@@ -303,7 +307,7 @@ body {
 
             li {
               list-style: disc;
-              font-size: 14px;
+              font-size: 16px;
               font-family: Bahnschrift;
               line-height: normal;
               text-decoration: solid;
@@ -346,7 +350,7 @@ body {
       span {
         background-color: rgba(138, 140, 151, 0.2);
         color: #262a3e;
-        font-size: 12px;
+        font-size: 14px;
         font-family: Bahnschrift;
         padding: 4px 8px;
         border-left: 8px solid #0f9450;
@@ -363,7 +367,7 @@ body {
       }
 
       p {
-        font-size: 14px;
+        font-size: 16px;
         color: #424242;
         margin-block: 14px;
         font-family: Bahnschrift;
@@ -404,7 +408,7 @@ body {
     .single-rightsection {
       width: 600px;
       height: 557px;
-      padding: 84px 84px 84px 0;
+      padding: 70px 84px 84px 0;
 
       img {
         width: 500px;
@@ -457,11 +461,11 @@ body {
       p {
         margin-left: 14px;
         line-height: 16px;
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 600;
         font-family: Bahnschrift;
         border-left: 16px solid #0f9450;
-        padding-left: 14px;
+        padding-left: 10px;
       }
     }
   }

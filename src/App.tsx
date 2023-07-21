@@ -6,7 +6,6 @@ import {
   BsFacebook,
   BsInstagram,
   BsLinkedin,
-  BsPhone,
   BsQuote,
   BsTelephone,
   BsTwitter,
@@ -100,7 +99,7 @@ function App() {
               </span>
               <div className="header-info-item-content">
                 <h6>Email</h6>
-                <p>contact@nyl-services.com</p>
+                <p>contact@nylservices.com</p>
               </div>
             </div>
 
@@ -109,8 +108,8 @@ function App() {
                 <BsTelephone color="#ffffff" size={22.3} />
               </span>
               <div className="header-info-item-content">
-                <h6>Call Us</h6>
-                <p>(00) 234 223 877</p>
+                <h6>Appelez-nous</h6>
+                <p>(+243) 994 653 363</p>
               </div>
             </div>
 
@@ -119,8 +118,8 @@ function App() {
                 <BsClock color="#ffffff" size={22.3} />
               </span>
               <div className="header-info-item-content">
-                <h6>Mon - Sat 9.00 - 17.30</h6>
-                <p>Sunday Closed</p>
+                <h6>Lun - Sam 9.00 - 17.30</h6>
+                <p>Dim Fermé</p>
               </div>
             </div>
           </div>
@@ -132,16 +131,19 @@ function App() {
           <nav className="navbar">
             <ul>
               <li>
-                <a href="#">Home</a>
+                <a href="#">Acceuil</a>
               </li>
               <li>
-                <a href="#">About</a>
+                <a href="#">Nos services</a>
               </li>
               <li>
-                <a href="#">Project</a>
+                <a href="#">Nos partenaires</a>
               </li>
               <li>
-                <a href="#">Services</a>
+                <a href="#">Notre équipe</a>
+              </li>
+              <li>
+                <a href="#">Contacts</a>
               </li>
             </ul>
             <div className="social-media">
@@ -157,7 +159,7 @@ function App() {
               <span>
                 <BsLinkedin size={22} color="#fff" />
               </span>
-              <button className="request-quote">Request Quote</button>
+              <button className="request-quote">Démander Dévis</button>
             </div>
           </nav>
         </div>
@@ -166,11 +168,11 @@ function App() {
             <span>Solution Logistique et chaine d'approvisionnement</span>
             <h4>Un acteur majeur du supply chain en R.D. Congo</h4>
             <p>
-              Nous mettons a la disposition de nos clients notre expertise et
-              offrons une gamme complete de services d'expedition et de
-              livraison des materiels et marchandises.
+              Nous mettons à la disposition de nos clients notre expertise et
+              offrons une gamme complète de services d'expédition et de
+              livraison des matériels et marchandises.
             </p>
-            <button>Contact-us</button>
+            <button>Explorer</button>
           </div>
         </div>
       </section>
@@ -179,7 +181,7 @@ function App() {
         <div className="inner-container">
           <div className="about-title">
             <span>Ce que nous faisons</span>
-            <h2>Des solutions creatrices de valeur</h2>
+            <h2>Des solutions créatrices de valeur</h2>
           </div>
 
           <div className="about-maincontainer">
@@ -289,13 +291,13 @@ function App() {
                 <div className="iconish">
                   <Bs1Square size={24} color="#fff" />{" "}
                 </div>
-                <h4>Delivery on time</h4>
+                <h4>Livraison dans les délais</h4>
               </div>
               <div className="icon-container">
                 <div className="iconish">
                   <Bs1Square size={24} color="#fff" />{" "}
                 </div>
-                <h4>Optimized Travel Cost</h4>
+                <h4>Dépenses réduites</h4>
               </div>
             </div>
           </div>
@@ -318,7 +320,7 @@ function App() {
 
           <div className="stat-details">
             <span>25</span>
-            <p>partenaires</p>
+            <p>Partenaires</p>
           </div>
 
           <div
@@ -337,7 +339,7 @@ function App() {
             style={{ borderBottom: "1px solid #cacaca" }}
           >
             <span>100</span>
-            <p>professionnels</p>
+            <p>Professionnels</p>
           </div>
         </div>
       </section>
@@ -345,7 +347,7 @@ function App() {
       <section className="values">
         <div className="inner-container">
           <h2>
-            Apporter de la valeur à votre chaine <br />
+            Apportez de la valeur à votre chaine <br />
             d’approvisionnement
           </h2>
           <div className="value-section">
@@ -358,7 +360,7 @@ function App() {
             </div>
 
             <div className="value-container">
-              <img src="./bg4.jpg" alt="" />
+              <img src="./warehouse.jpg" alt="" />
               <div className="value-content">
                 <h3>Logistique contractuelle</h3>
                 <p>Une gestion des stocks à haute valeur ajoutée</p>
@@ -366,7 +368,7 @@ function App() {
             </div>
 
             <div className="value-container">
-              <img src="./bg4.jpg" alt="" />
+              <img src="./industrial.jpg" alt="" />
               <div className="value-content">
                 <h3>Projets industriels</h3>
                 <p>Des solutions sur mesure pour des projets d’envergure</p>
@@ -381,11 +383,11 @@ function App() {
 
       <section className="partners">
         <div className="inner-container">
-          <span>Nos partenaires</span>
-          <h4>Ils nous font confiance</h4>
+          <span>Nos parténaires</span>
+          <h4>Ils nous ont fait confiance</h4>
           <p>
-            Leverage agile frameworks to provide a robust synopsis for strategy
-            foster collaborative thinking to further the overall value.
+            A cause de nos solutions à la hauteur de leurs attentes, nous avons
+            gagné une place de choix dans leur coeurs.
           </p>
           <div className="partner-list">
             <img src="partner1.JPEG" alt="" />
@@ -490,11 +492,10 @@ function App() {
         <div className="inner-container">
           <div className="contact-left">
             <span>Nos contacts</span>
-            <h4>Get in touch with us</h4>
+            <h4>Faites nous part de vos besoins</h4>
             <p>
-              Leverage agile frameworks to provide a robust synopsis for
-              strategy foster collaborative thinking to further the overall
-              value.
+              Nous sommes disposé à vous écouter, il vous suffit de nous
+              contacter par les moyens ci-dessous ou passer dans nos locaux.
             </p>
             <div className="contact-info">
               <div className="contact-info-section">
@@ -503,7 +504,7 @@ function App() {
                 </div>
                 <div className="contact-info-data">
                   <h6>Email</h6>
-                  <p>contact@nyl-services.com</p>
+                  <p>contact@nylservices.com</p>
                 </div>
               </div>
 
@@ -512,8 +513,8 @@ function App() {
                   <BsTelephone size={24} />
                 </div>
                 <div className="contact-info-data">
-                  <h6>Call Us</h6>
-                  <p>(00) 112 354 878</p>
+                  <h6>Appelez-nous</h6>
+                  <p>(+243) 994 653 363</p>
                 </div>
               </div>
 
@@ -522,8 +523,8 @@ function App() {
                   <BsClock size={24} />
                 </div>
                 <div className="contact-info-data">
-                  <h6>Mon - Sat 9.00 - 18.00</h6>
-                  <p>Sunday Closed</p>
+                  <h6>Lun - Sam 9.00 - 17.30</h6>
+                  <p>Dim Fermé</p>
                 </div>
               </div>
             </div>
@@ -531,19 +532,19 @@ function App() {
           <div className="contact-right">
             <form>
               <div className="input-row">
-                <input type="text" placeholder="Your name*" />
+                <input type="text" placeholder="Votre nom*" />
                 <input type="text" placeholder="Email*" />
               </div>
               <div className="input-row">
-                <input type="text" placeholder="Phone Number*" />
-                <input type="text" placeholder="City*" />
+                <input type="text" placeholder="Numero de téléphone*" />
+                <input type="text" placeholder="Ville*" />
               </div>
 
               <div className="input-area">
-                <textarea placeholder="Your message*" />
+                <textarea placeholder="Votre message*" />
               </div>
 
-              <button>Send message</button>
+              <button>Envoyer message</button>
             </form>
           </div>
         </div>
@@ -558,10 +559,10 @@ function App() {
               <img src="./logo2.png" alt="" />
             </div>
             <div className="title-pages">
-              <h6>Pages</h6>
+              <h6>Menu</h6>
             </div>
             <div className="title-subs">
-              <h6>Subscribe</h6>
+              <h6>Médias sociaux</h6>
             </div>
           </div>
         </div>
@@ -569,9 +570,9 @@ function App() {
           <div className="inner-container-wrapper">
             <div className="footer-section1">
               <p>
-                Lorem ipsum dolor sit amet consectetur. Semper maecenas pretium
-                at commodo sem. Luctus quisque urna egestas et viverra varius.
-                Arcu facilisis nisl non et.
+                Nous mettons à la disposition de nos clients notre expertise et
+                offrons une gamme complète de services d'expédition et de
+                livraison des materiels et marchandises.
               </p>
               <div className="footer-items">
                 <div className="footer-item-wrapper">
@@ -580,7 +581,7 @@ function App() {
                   </div>
                   <div className="footer-item-content">
                     <h6>Email</h6>
-                    <p>contact@nyl-services.com</p>
+                    <p>contact@nylservices.com</p>
                   </div>
                 </div>
 
@@ -589,8 +590,8 @@ function App() {
                     <BsTelephone size={24} />
                   </div>
                   <div className="footer-item-content">
-                    <h6>Call Us</h6>
-                    <p>(+243) 999 000 000</p>
+                    <h6>Appelez-nous</h6>
+                    <p>(+243) 994 653 363</p>
                   </div>
                 </div>
               </div>
@@ -599,27 +600,27 @@ function App() {
             <div className="footer-section2">
               <ul>
                 <li>
-                  <a href="#">About Us</a>
+                  <a href="#">Acceuil</a>
                 </li>
                 <li>
-                  <a href="#">Our team</a>
+                  <a href="#">Nos services</a>
                 </li>
                 <li>
-                  <a href="#">Our Project</a>
+                  <a href="#">Nos partenaires</a>
                 </li>
                 <li>
-                  <a href="#">Pricing</a>
+                  <a href="#">Notre équipe</a>
                 </li>
                 <li>
-                  <a href="#">Contact</a>
+                  <a href="#">Contacts</a>
                 </li>
               </ul>
             </div>
 
             <div className="footer-section3">
-              <input type="text" placeholder="Email here*" />
+              {/* <input type="text" placeholder="Email here*" /> */}
               <div className="actions-media">
-                <button>Send now</button>
+                {/* <button>Send now</button> */}
                 <ul>
                   <li>
                     <a href="#">
