@@ -81,18 +81,21 @@ body {
   background-position-x: center;
   // background-repeat: no-repeat;
   background-position: 0 0%;
+  // position: fixed;
 
   .inner-container-nav {
     background-color: rgba(43, 74, 120, 0.4);
     height: 68px;
     display: grid;
     place-content: center;
+    animation: myAnim 4s ease-in 0s 1 normal forwards;
 
     .navbar {
       width: 1200px;
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
+      // position: fixed;
 
       ul {
         display: inline-flex;
@@ -159,6 +162,7 @@ body {
     display: grid;
     place-content: center;
     height: 64vh;
+    animation: myAnim 4s ease-in 0s 1 normal forwards;
 
     .landing-content {
       width: 1200px;
@@ -172,6 +176,8 @@ body {
         padding: 4px 8px;
         border-left: 8px solid #0f9450;
         margin-bottom: 14px;
+        opacity: 0;
+        animation: myAnim 7s ease-out 1s 1 normal forwards;
       }
 
       h4 {
@@ -188,10 +194,12 @@ body {
         // background: -webkit-linear-gradient(#1d5699, #2b4a78, #0f9450);
         // -webkit-background-clip: text;
         // -webkit-text-fill-color: transparent;
+        animation: myAnim 7s ease 0s 1 normal forwards;
       }
 
       p {
         font-size: 18px;
+        opacity: 0;
         font-family: Bahnschrift;
         width: 480px;
         color: #fff;
@@ -199,10 +207,12 @@ body {
         line-height: 24px;
         text-shadow: 1px 1px 2px #2b4a78;
         margin-bottom: 28px;
+        animation: myAnim 3s ease 3s 1 normal forwards;
       }
 
       button {
         text-transform: uppercase;
+        opacity: 0;
         padding: 16px 42px;
         background-image: linear-gradient(60deg, #0f9450, #73bd96);
         // background-color: #0f9450;
@@ -214,6 +224,7 @@ body {
         font-weight: 600;
         // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
         position: relative;
+        animation: myAnim 4s ease-in 2s 1 normal forwards;
 
         &::before {
           content: "";
@@ -233,6 +244,25 @@ body {
           background-image: linear-gradient(60deg, #0f9450, #1f4d34);
         }
       }
+
+      @keyframes myAnim {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  @keyframes myAnim {
+    0% {
+      opacity: 0;
+      background-color: #1a2042;
+    }
+    100% {
+      opacity: 1;
     }
   }
 }
@@ -701,6 +731,9 @@ body {
 
           p {
             font-family: Bahnschrift;
+            font-size: 16px;
+            color: #424242;
+            font-weight: 300;
           }
 
           .stars {
@@ -889,7 +922,7 @@ body {
       span {
         background-color: rgb(38, 42, 62, 0.5);
         color: #fff;
-        font-size: 12px;
+        font-size: 14px;
         font-family: Bahnschrift;
         padding: 4px 8px;
         border-left: 8px solid #0f9450;
@@ -908,6 +941,8 @@ body {
       p {
         color: #ffffff;
         font-family: Bahnschrift;
+        font-size: 16px;
+        font-weight: 300;
       }
 
       .contact-info {
@@ -1048,7 +1083,7 @@ body {
     h4 {
       width: 100%;
       margin-top: 10px;
-      color: #2b4a78;
+      color: #262a3e;
       line-height: normal;
       font-size: 32px;
       text-shadow: 1px 1px 2px #1a2042;
@@ -1057,6 +1092,7 @@ body {
 
     p {
       color: #262a3e;
+      font-size: 16px;
       font-family: Bahnschrift;
     }
 
@@ -1107,8 +1143,9 @@ body {
         flex-direction: column;
         justify-content: center;
         padding-left: 64px;
+
         img {
-          width: 240px;
+          width: 280px;
           display: block;
           height: auto;
         }
@@ -1120,6 +1157,7 @@ body {
         flex-direction: column;
         justify-content: center;
         padding-left: 64px;
+
         h6 {
           color: #ffffff;
           font-size: 24px;
@@ -1161,6 +1199,8 @@ body {
         p {
           font-family: Bahnschrift;
           color: #ffffff;
+          font-weight: 300;
+          font-size: 16px;
         }
 
         .footer-items {
@@ -1233,7 +1273,7 @@ body {
         .actions-media {
           display: inline-flex;
           align-items: center;
-          margin-top: 24px;
+          // margin-top: 24px;
 
           button {
             margin-right: 24px;

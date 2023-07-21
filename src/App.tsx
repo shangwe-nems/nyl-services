@@ -492,7 +492,7 @@ function App() {
         <div className="inner-container">
           <div className="contact-left">
             <span>Nos contacts</span>
-            <h4>Faites nous part de vos besoins</h4>
+            <h4>Contactez-nous</h4>
             <p>
               Nous sommes disposé à vous écouter, il vous suffit de nous
               contacter par les moyens ci-dessous ou passer dans nos locaux.
