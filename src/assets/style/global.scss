@@ -863,12 +863,13 @@ body {
     .team-container {
       display: inline-flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       width: 100%;
 
       .team-item {
         position: relative;
         width: 390px;
+        margin-inline: 24px;
         img {
           width: 390px;
           height: auto;

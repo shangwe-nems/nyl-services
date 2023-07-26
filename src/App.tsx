@@ -447,7 +447,7 @@ function App() {
           </div>
           <div className="team-container">
             <div className="team-item">
-              <img src="./31.jpg" alt="" />
+              <img src="./team1.jpg" alt="" />
               <div className="team-social-media">
                 <BsTwitter size={24} color="#ffffff" />
                 <BsFacebook size={24} color="#ffffff" />
@@ -455,12 +455,12 @@ function App() {
               </div>
               <div className="team-identifier">
                 <h6>Jessica Arow</h6>
-                <p>Designer</p>
+                <p>Fondateur</p>
               </div>
             </div>
 
             <div className="team-item">
-              <img src="./41.jpg" alt="" />
+              <img src="./team2.jpg" alt="" />
               <div className="team-social-media">
                 <BsTwitter size={24} color="#ffffff" />
                 <BsFacebook size={24} color="#ffffff" />
@@ -468,20 +468,7 @@ function App() {
               </div>
               <div className="team-identifier">
                 <h6>Jessica Arow</h6>
-                <p>Designer</p>
-              </div>
-            </div>
-
-            <div className="team-item">
-              <img src="./63.jpg" alt="" />
-              <div className="team-social-media">
-                <BsTwitter size={24} color="#ffffff" />
-                <BsFacebook size={24} color="#ffffff" />
-                <BsInstagram size={24} color="#ffffff" />
-              </div>
-              <div className="team-identifier">
-                <h6>Jessica Arow</h6>
-                <p>Designer</p>
+                <p>CEO & Co-fondateur</p>
               </div>
             </div>
           </div>
