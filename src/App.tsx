@@ -1,3 +1,16 @@
+import {
+  Button,
+  Checkbox,
+  Divider,
+  Grid,
+  Modal,
+  Rating,
+  Select,
+  TextInput,
+  Textarea,
+  useMantineTheme,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import AliceCarousel from "react-alice-carousel";
 import {
   Bs1Square,
@@ -10,17 +23,31 @@ import {
   BsTelephone,
   BsTwitter,
 } from "react-icons/bs";
+import {
+  GiBackwardTime,
+  GiCargoCrane,
+  GiCommercialAirplane,
+  GiCrossedChains,
+  GiHandTruck,
+  GiMicroscope,
+  GiReceiveMoney,
+  GiSpikedFence,
+} from "react-icons/gi";
+// import QuoteForm from "./components/QuoteForm";
 
 function App() {
+  const theme = useMantineTheme();
+  const [opened, { open, close }] = useDisclosure(false);
+
   const items = [
     <div className="testimony">
       <div className="testimony-main-container">
         <div className="testimony-header">
           <div className="testimony-header-content">
-            <img src="/31.jpg" alt="" />
+            <img src="/test1.jpg" alt="" />
             <div className="testimony-title">
-              <h6>Kadin Herwitz</h6>
-              <p>Fuel Company</p>
+              <h6>Prof Ir Bienvenue</h6>
+              <p>PICAGL Projet</p>
             </div>
           </div>
           <span>
@@ -28,23 +55,22 @@ function App() {
           </span>
         </div>
         <p>
-          Lorem ipsum dolor sit amet consectetur. Id sed id nulla felis
-          porttitor erat est tincidunt. Pulvinar ut fringilla ante viverra non.
-          Leo blandit accumsan donec laoreet diam ultrices. Urna quis volutpat
-          vitae amet enim sagittis dolor. Id at mattis risus dolor tortor.
-          Euismod non quam turpis sit nam sed nulla. Sit.
+          Nous avons reçu des machines de transformation agricole de bonne
+          qualité et dans un délai réduit grâce à NYL SERVICES
         </p>
-        <div className="stars">stars</div>
+        <div className="stars">
+          <Rating value={5} size="lg" readOnly />
+        </div>
       </div>
     </div>,
     <div className="testimony">
       <div className="testimony-main-container">
         <div className="testimony-header">
           <div className="testimony-header-content">
-            <img src="/41.jpg" alt="" />
+            <img src="/test2.jpg" alt="" />
             <div className="testimony-title">
-              <h6>Kadin Herwitz</h6>
-              <p>Fuel Company</p>
+              <h6>Michael Mulumba</h6>
+              <p>Fonds Social</p>
             </div>
           </div>
           <span>
@@ -52,23 +78,22 @@ function App() {
           </span>
         </div>
         <p>
-          Lorem ipsum dolor sit amet consectetur. Id sed id nulla felis
-          porttitor erat est tincidunt. Pulvinar ut fringilla ante viverra non.
-          Leo blandit accumsan donec laoreet diam ultrices. Urna quis volutpat
-          vitae amet enim sagittis dolor. Id at mattis risus dolor tortor.
-          Euismod non quam turpis sit nam sed nulla. Sit.
+          Nos équipements médicaux nous sont bien parvenus et ont été bien
+          installés. Merci NYL SERVICES.
         </p>
-        <div className="stars">stars</div>
+        <div className="stars">
+          <Rating value={5} size="lg" readOnly />
+        </div>
       </div>
     </div>,
     <div className="testimony">
       <div className="testimony-main-container">
         <div className="testimony-header">
           <div className="testimony-header-content">
-            <img src="/63.jpg" alt="" />
+            <img src="/test3.jpg" alt="" />
             <div className="testimony-title">
-              <h6>Kadin Herwitz</h6>
-              <p>Fuel Company</p>
+              <h6>Olivier RUKENGWA</h6>
+              <p>CEO de Oliver Soft</p>
             </div>
           </div>
           <span>
@@ -76,13 +101,12 @@ function App() {
           </span>
         </div>
         <p>
-          Lorem ipsum dolor sit amet consectetur. Id sed id nulla felis
-          porttitor erat est tincidunt. Pulvinar ut fringilla ante viverra non.
-          Leo blandit accumsan donec laoreet diam ultrices. Urna quis volutpat
-          vitae amet enim sagittis dolor. Id at mattis risus dolor tortor.
-          Euismod non quam turpis sit nam sed nulla. Sit.
+          Je n’y croyais pas encore jusqu’à ce que je sois servi en fourniture
+          par Nyl services au moment où je le voulais.
         </p>
-        <div className="stars">stars</div>
+        <div className="stars">
+          <Rating value={5} size="lg" readOnly />
+        </div>
       </div>
     </div>,
   ];
@@ -159,7 +183,9 @@ function App() {
               <span>
                 <BsLinkedin size={22} color="#fff" />
               </span>
-              <button className="request-quote">Démander Dévis</button>
+              <button className="request-quote" onClick={open}>
+                Démander Dévis
+              </button>
             </div>
           </nav>
         </div>
@@ -187,7 +213,7 @@ function App() {
           <div className="about-maincontainer">
             <div className="about-container">
               <span>
-                <Bs1Square size={64} color="#0f9450" />
+                <GiCrossedChains size={64} color="#0f9450" />
               </span>
               <div className="about-details-list">
                 <h4>Supply chain global</h4>
@@ -205,7 +231,7 @@ function App() {
 
             <div className="about-container">
               <span>
-                <Bs1Square size={64} color="#0f9450" />
+                <GiCommercialAirplane size={64} color="#0f9450" />
               </span>
               <div className="about-details-list">
                 <h4>Transport multimodal</h4>
@@ -220,7 +246,7 @@ function App() {
 
             <div className="about-container">
               <span>
-                <Bs1Square size={64} color="#0f9450" />
+                <GiSpikedFence size={64} color="#0f9450" />
               </span>
               <div className="about-details-list">
                 <h4>Douane et conformité reglementaire</h4>
@@ -235,7 +261,7 @@ function App() {
 
             <div className="about-container">
               <span>
-                <Bs1Square size={64} color="#0f9450" />
+                <GiCargoCrane size={64} color="#0f9450" />
               </span>
               <div className="about-details-list">
                 <h4>Projets industriels</h4>
@@ -250,7 +276,7 @@ function App() {
 
             <div className="about-container">
               <span>
-                <Bs1Square size={64} color="#0f9450" />
+                <GiHandTruck size={64} color="#0f9450" />
               </span>
               <div className="about-details-list">
                 <h4>Logistique contractuelle</h4>
@@ -262,6 +288,27 @@ function App() {
                   <li>Centres d’approvisionnement et de distribution</li>
                   <li>Distribution locale</li>
                   <li>Logistique des retours</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="about-container">
+              <span>
+                <GiMicroscope size={64} color="#0f9450" />
+              </span>
+              <div className="about-details-list">
+                <h4>Laboratoire Industriel</h4>
+                <p>
+                  Des mesures et des analyses de conformité sur la qualité avec
+                  des solutions rapides et adaptées.
+                </p>
+                <ul>
+                  <li>
+                    Conception, Fabrication et réparation des machines sur
+                    mesures
+                  </li>
+                  <li>Entretien et Maintenance industriel</li>
+                  <li>Formation et renforcement des capacités</li>
                 </ul>
               </div>
             </div>
@@ -289,22 +336,22 @@ function App() {
             <div className="left-icons">
               <div className="icon-container">
                 <div className="iconish">
-                  <Bs1Square size={24} color="#fff" />{" "}
+                  <GiBackwardTime size={24} color="#fff" />{" "}
                 </div>
                 <h4>Livraison dans les délais</h4>
               </div>
               <div className="icon-container">
                 <div className="iconish">
-                  <Bs1Square size={24} color="#fff" />{" "}
+                  <GiReceiveMoney size={24} color="#fff" />{" "}
                 </div>
                 <h4>Dépenses réduites</h4>
               </div>
             </div>
           </div>
           <div className="single-rightsection">
-            <img src="./bg5.jpg" alt="" />
+            <img src="./photo2.jpg" alt="" />
           </div>
-          <img className="floating-img" src="./img2.jpg" alt="" />
+          <img className="floating-img" src="./bg4.jpg" alt="" />
         </div>
       </section>
 
@@ -352,7 +399,7 @@ function App() {
           </h2>
           <div className="value-section">
             <div className="value-container">
-              <img src="./bg4.jpg" alt="" />
+              <img src="./supplychain.png" alt="" />
               <div className="value-content">
                 <h3>Supply chain global</h3>
                 <p>Une approche de bout-en-bout pour une vision globale</p>
@@ -375,7 +422,7 @@ function App() {
               </div>
             </div>
           </div>
-          <button>Voir plus...</button>
+          {/* <button>Voir plus...</button> */}
         </div>
       </section>
 
@@ -447,14 +494,24 @@ function App() {
           </div>
           <div className="team-container">
             <div className="team-item">
-              <img src="./team1.jpg" alt="" />
+              <img src="./boss.jpg" alt="" />
               <div className="team-social-media">
-                <BsTwitter size={24} color="#ffffff" />
-                <BsFacebook size={24} color="#ffffff" />
-                <BsInstagram size={24} color="#ffffff" />
+                <a
+                  href="https://twitter.com/nyembwecedric/status/1460531950645649409?s=12&t=xH_P-ZXzWOtZPazaeO1dxg "
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BsTwitter size={24} color="#ffffff" />
+                </a>
+                {/* <a href="http://" target="_blank" rel="noopener noreferrer">
+                  <BsFacebook size={24} color="#ffffff" />
+                </a>
+                <a href="http://" target="_blank" rel="noopener noreferrer">
+                  <BsInstagram size={24} color="#ffffff" />
+                </a> */}
               </div>
               <div className="team-identifier">
-                <h6>Jessica Arow</h6>
+                <h6>Cedric NYEMBWE</h6>
                 <p>Fondateur</p>
               </div>
             </div>
@@ -462,12 +519,18 @@ function App() {
             <div className="team-item">
               <img src="./team2.jpg" alt="" />
               <div className="team-social-media">
-                <BsTwitter size={24} color="#ffffff" />
-                <BsFacebook size={24} color="#ffffff" />
-                <BsInstagram size={24} color="#ffffff" />
+                <a href="http://" target="_blank" rel="noopener noreferrer">
+                  <BsTwitter size={24} color="#ffffff" />
+                </a>
+                <a href="http://" target="_blank" rel="noopener noreferrer">
+                  <BsFacebook size={24} color="#ffffff" />
+                </a>
+                <a href="http://" target="_blank" rel="noopener noreferrer">
+                  <BsInstagram size={24} color="#ffffff" />
+                </a>
               </div>
               <div className="team-identifier">
-                <h6>Jessica Arow</h6>
+                <h6>Sarah KUBANGU</h6>
                 <p>CEO & Co-fondateur</p>
               </div>
             </div>
@@ -637,6 +700,78 @@ function App() {
           </p>
         </div>
       </section>
+
+      <Modal
+        opened={opened}
+        onClose={close}
+        radius="xs"
+        padding="xl"
+        size={640}
+        bg={theme.colors.dark["2"]}
+        withOverlay
+        withCloseButton={false}
+      >
+        {/* <FormLayout title="Nouvelle école"> */}
+        {/* <CreateSchool /> */}
+        {/* </FormLayout> */}
+        <div className="quote-form">
+          <form>
+            <Grid className="input-check">
+              <Grid.Col span={12}>
+                <h4>Formulaire de demande de devis</h4>
+                <p>
+                  Demandez un devis pour obtenir une tarification personnalisée.
+                  Veuillez prendre un moment pour remplir le formulaire.
+                </p>
+                <Divider />
+              </Grid.Col>
+              <Grid.Col span={12}>
+                <Checkbox label="Evaluation" mb={8} />
+                <Checkbox label="Installation" mb={8} />
+                <Checkbox label="Maintenance" mb={8} />
+                <Checkbox label="Livraison" mb={8} />
+                <Checkbox label="Autre" mb={8} />
+              </Grid.Col>
+              <Grid.Col span={12}>
+                <Textarea label="Veuillez nous fournir toute information que vous jugez importante" />
+              </Grid.Col>
+              <Grid.Col span={12}>
+                <Select
+                  data={["Critique", "Majeur", "Moyen", "Mineur"]}
+                  label="Veuillez indiquer l'urgence de votre demande"
+                />
+              </Grid.Col>
+              <Grid.Col span={6}>
+                <TextInput type="text" description="Votre nom complet*" />
+              </Grid.Col>
+              <Grid.Col span={6}>
+                <TextInput type="text" description="Ville*" />
+              </Grid.Col>
+              <Grid.Col span={6}>
+                <TextInput type="text" description="Numero de téléphone*" />
+              </Grid.Col>
+              <Grid.Col span={6}>
+                <TextInput type="text" description="Adresse email" />
+              </Grid.Col>
+              <Grid.Col span={12}>
+                <Button>Envoyer message</Button>
+              </Grid.Col>
+            </Grid>
+            {/* <div className="input-row">
+          
+          
+        </div>
+        <div className="input-row">
+          
+          
+        </div>
+
+        <div className="input_row">
+
+        </div> */}
+          </form>
+        </div>
+      </Modal>
     </>
   );
 }

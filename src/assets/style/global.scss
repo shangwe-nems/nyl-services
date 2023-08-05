@@ -442,7 +442,7 @@ body {
 
       img {
         width: 500px;
-        height: 557px;
+        height: auto;
         // border-radius: 0 24px 24px 0;
       }
       // background-image: url(../img/bg5.jpg);
@@ -530,6 +530,8 @@ body {
       .value-container {
         position: relative;
         width: 400px;
+        min-height: 506.66px;
+        height: auto;
         display: grid;
         place-content: center;
 
@@ -686,8 +688,8 @@ body {
       width: 100%;
 
       .testimony {
-        width: 396px;
-        padding: 32px;
+        width: 390px;
+        padding: 24px;
         background-color: whitesmoke;
 
         .testimony-main-container {
@@ -1334,10 +1336,121 @@ body {
 
     p {
       width: 1200px;
-      padding: 18px 0;
+      padding: 4px 0;
       font-weight: 300;
       color: #ffffff;
       font-family: Bahnschrift;
+    }
+  }
+}
+
+.quote-form {
+  width: 100%;
+
+  h4 {
+    width: 100%;
+    // margin-top: -20px;
+    color: #262a3e;
+    line-height: normal;
+    font-size: 28px;
+    text-shadow: 1px 1px 2px #2b4a78;
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: #424242;
+    font-family: Bahnschrift;
+    font-size: 16px;
+    font-weight: 300;
+    margin-bottom: 14px;
+  }
+
+  form {
+    width: 100%;
+    // padding-top: 3px;
+    // display: flex;
+    // flex-direction: column;
+    // justify-content: center;
+    // align-items: center;
+
+    .input-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      // width: 800px;
+      justify-content: space-between;
+      margin-block-end: 14px;
+
+      // input {
+      //   width: 394px;
+      //   display: grid;
+      //   place-content: center;
+      //   background-color: #2b4a78;
+      //   border: 1px solid #fff;
+      //   color: #ffffff;
+      //   padding: 14px 18px;
+      //   font-family: Bahnschrift;
+
+      //   &::placeholder {
+      //     color: whitesmoke;
+      //     font-weight: 300;
+      //   }
+      // }
+    }
+
+    .input-area {
+      // width: 800px;
+      // text-align: center;
+
+      //   textarea {
+      //     width: 800px;
+      //     height: 180px;
+      //     background-color: #2b4a78;
+      //     border: 1px solid #fff;
+      //     color: #ffffff;
+      //     padding: 14px 18px;
+      //     font-family: Bahnschrift;
+
+      //     &::placeholder {
+      //       color: whitesmoke;
+      //       font-weight: 300;
+      //     }
+      //   }
+    }
+
+    button {
+      margin-top: 8px;
+      text-transform: uppercase;
+      // padding: 14px 32px;
+      background-image: linear-gradient(60deg, #0f9450, #73bd96);
+      // background-color: #0f9450;
+      color: #fff;
+      border: none;
+      // border-radius: 8px;
+      cursor: pointer;
+      font-family: Bahnschrift;
+      font-size: 14px;
+      font-weight: 600;
+      // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 40px;
+        height: 32px;
+        opacity: 0.5;
+        border-top-left-radius: 100%;
+        // transform: translate(50%, 50%);
+        // border-radius: 100%;
+        background-color: whitesmoke;
+      }
+
+      &:hover {
+        background-image: linear-gradient(60deg, #0f9450, #1f4d34);
+      }
     }
   }
 }
