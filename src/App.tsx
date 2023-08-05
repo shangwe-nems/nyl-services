@@ -13,7 +13,6 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import AliceCarousel from "react-alice-carousel";
 import {
-  Bs1Square,
   BsClock,
   BsEnvelopeAt,
   BsFacebook,
