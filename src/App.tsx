@@ -40,7 +40,7 @@ function App() {
   const theme = useMantineTheme();
   const [opened, { open, close }] = useDisclosure(false);
   const [stickyClass, setStickyClass] = useState("");
-  const [isNavExpanded, setIsNavExpanded] = useState(false);
+  // const [isNavExpanded, setIsNavExpanded] = useState(false);
 
   const refHome = useRef<null | HTMLDivElement>(null);
   const refLanding = useRef<null | HTMLDivElement>(null);
@@ -57,42 +57,38 @@ function App() {
   const refFooter = useRef<null | HTMLDivElement>(null);
 
   const isHomeVisible = useIsVisible(refHome);
-  const isLandingVisible = useIsVisible(refLanding);
   const isServicesVisible = useIsVisible(refServices);
   const isBgImgVisible = useIsVisible(refBgImg);
   const isAbtSingleVisible = useIsVisible(refAbtSingle);
   const isStatsVisible = useIsVisible(refStats);
-  const isValuesVisible = useIsVisible(refValues);
   const isPartnersVisible = useIsVisible(refPartners);
-  const isTestimoniesVisible = useIsVisible(refTestimonies);
   const isTeamVisible = useIsVisible(refTeam);
   const isContactsVisible = useIsVisible(refContacts);
-  const isBgImg2Visible = useIsVisible(refBgImg2);
   const isFooterVisible = useIsVisible(refFooter);
 
   const handleClickHome = () => {
     refHome.current?.scrollIntoView({ behavior: "smooth" });
-    setIsNavExpanded(false);
+    // setIsNavExpanded(false);
   };
 
   const handleClickServices = () => {
     refServices.current?.scrollIntoView({ behavior: "smooth" });
-    setIsNavExpanded(false);
+    // setIsNavExpanded(false);
   };
 
   const handleClickPArtners = () => {
     refPartners.current?.scrollIntoView({ behavior: "smooth" });
-    setIsNavExpanded(false);
+    // setIsNavExpanded(false);
   };
 
   const handleClickTeam = () => {
     refTeam.current?.scrollIntoView({ behavior: "smooth" });
-    setIsNavExpanded(false);
+    // setIsNavExpanded(false);
   };
 
   const handleClickContacts = () => {
     refContacts.current?.scrollIntoView({ behavior: "smooth" });
-    setIsNavExpanded(false);
+    // setIsNavExpanded(false);
   };
 
   const items = [
