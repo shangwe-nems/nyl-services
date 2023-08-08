@@ -19,6 +19,9 @@ body {
   background-color: #ffffff;
 }
 
+@mixin header() {
+}
+
 .header {
   display: grid;
   place-content: center;
@@ -108,13 +111,18 @@ body {
 
           a {
             text-decoration: none;
+            cursor: pointer;
             color: whitesmoke;
             font-family: Bahnschrift;
             font-weight: 500;
             font-size: 14px;
-            padding-bottom: 26px;
             margin-bottom: 60px;
             position: relative;
+          }
+
+          .active {
+            position: relative;
+            padding-bottom: 26px;
 
             &::before {
               content: "";
@@ -158,11 +166,22 @@ body {
     }
   }
 
+  .sticky-nav {
+    background-color: #2b4a78;
+    width: 100%;
+    display: grid;
+    place-content: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 99;
+  }
+
   .inner-container {
     display: grid;
     place-content: center;
     height: 64vh;
-    animation: myAnim 4s ease-in 0s 1 normal forwards;
+    animation: myAnim 2s ease-in 0s 1 normal forwards;
 
     .landing-content {
       width: 1200px;
@@ -177,7 +196,7 @@ body {
         border-left: 8px solid #0f9450;
         margin-bottom: 14px;
         opacity: 0;
-        animation: myAnim 7s ease-out 1s 1 normal forwards;
+        animation: myAnim 3s ease-out 1s 1 normal forwards;
       }
 
       h4 {
@@ -194,7 +213,7 @@ body {
         // background: -webkit-linear-gradient(#1d5699, #2b4a78, #0f9450);
         // -webkit-background-clip: text;
         // -webkit-text-fill-color: transparent;
-        animation: myAnim 7s ease 0s 1 normal forwards;
+        animation: myAnim 4s ease 0s 1 normal forwards;
       }
 
       p {
@@ -207,11 +226,12 @@ body {
         line-height: 24px;
         text-shadow: 1px 1px 2px #2b4a78;
         margin-bottom: 28px;
-        animation: myAnim 3s ease 3s 1 normal forwards;
+        animation: myAnim 2s ease 3s 1 normal forwards;
       }
 
-      button {
+      a {
         text-transform: uppercase;
+        text-decoration: none;
         opacity: 0;
         padding: 16px 42px;
         background-image: linear-gradient(60deg, #0f9450, #73bd96);
@@ -224,7 +244,7 @@ body {
         font-weight: 600;
         // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
         position: relative;
-        animation: myAnim 4s ease-in 2s 1 normal forwards;
+        animation: myAnim 2s ease-in 2s 1 normal forwards;
 
         &::before {
           content: "";
@@ -235,6 +255,7 @@ body {
           height: 32px;
           opacity: 0.5;
           border-top-left-radius: 100%;
+          z-index: 0;
           // transform: translate(50%, 50%);
           // border-radius: 100%;
           background-color: whitesmoke;
@@ -1248,6 +1269,11 @@ body {
               font-family: Bahnschrift;
               text-decoration: none;
               color: #ffffff;
+              cursor: pointer;
+
+              &:hover {
+                color: #a6a6a6;
+              }
             }
           }
         }
@@ -1453,4 +1479,13 @@ body {
       }
     }
   }
+}
+
+@media only screen and (max-width: 767px) {
+}
+
+@media only screen and (min-width: 768px) and (max-width: 1140px) {
+}
+
+@media only screen and (min-width: 1140px) {
 }

@@ -11,6 +11,7 @@ import {
   useMantineTheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { useEffect, useRef, useState } from "react";
 import AliceCarousel from "react-alice-carousel";
 import {
   BsClock,
@@ -32,11 +33,67 @@ import {
   GiReceiveMoney,
   GiSpikedFence,
 } from "react-icons/gi";
+import { useIsVisible } from "./hooks/useIsVisible";
 // import QuoteForm from "./components/QuoteForm";
 
 function App() {
   const theme = useMantineTheme();
   const [opened, { open, close }] = useDisclosure(false);
+  const [stickyClass, setStickyClass] = useState("");
+  const [isNavExpanded, setIsNavExpanded] = useState(false);
+
+  const refHome = useRef<null | HTMLDivElement>(null);
+  const refLanding = useRef<null | HTMLDivElement>(null);
+  const refServices = useRef<null | HTMLDivElement>(null);
+  const refBgImg = useRef<null | HTMLDivElement>(null);
+  const refAbtSingle = useRef<null | HTMLDivElement>(null);
+  const refStats = useRef<null | HTMLDivElement>(null);
+  const refValues = useRef<null | HTMLDivElement>(null);
+  const refPartners = useRef<null | HTMLDivElement>(null);
+  const refTestimonies = useRef<null | HTMLDivElement>(null);
+  const refTeam = useRef<null | HTMLDivElement>(null);
+  const refContacts = useRef<null | HTMLDivElement>(null);
+  const refBgImg2 = useRef<null | HTMLDivElement>(null);
+  const refFooter = useRef<null | HTMLDivElement>(null);
+
+  const isHomeVisible = useIsVisible(refHome);
+  const isLandingVisible = useIsVisible(refLanding);
+  const isServicesVisible = useIsVisible(refServices);
+  const isBgImgVisible = useIsVisible(refBgImg);
+  const isAbtSingleVisible = useIsVisible(refAbtSingle);
+  const isStatsVisible = useIsVisible(refStats);
+  const isValuesVisible = useIsVisible(refValues);
+  const isPartnersVisible = useIsVisible(refPartners);
+  const isTestimoniesVisible = useIsVisible(refTestimonies);
+  const isTeamVisible = useIsVisible(refTeam);
+  const isContactsVisible = useIsVisible(refContacts);
+  const isBgImg2Visible = useIsVisible(refBgImg2);
+  const isFooterVisible = useIsVisible(refFooter);
+
+  const handleClickHome = () => {
+    refHome.current?.scrollIntoView({ behavior: "smooth" });
+    setIsNavExpanded(false);
+  };
+
+  const handleClickServices = () => {
+    refServices.current?.scrollIntoView({ behavior: "smooth" });
+    setIsNavExpanded(false);
+  };
+
+  const handleClickPArtners = () => {
+    refPartners.current?.scrollIntoView({ behavior: "smooth" });
+    setIsNavExpanded(false);
+  };
+
+  const handleClickTeam = () => {
+    refTeam.current?.scrollIntoView({ behavior: "smooth" });
+    setIsNavExpanded(false);
+  };
+
+  const handleClickContacts = () => {
+    refContacts.current?.scrollIntoView({ behavior: "smooth" });
+    setIsNavExpanded(false);
+  };
 
   const items = [
     <div className="testimony">
@@ -110,9 +167,22 @@ function App() {
     </div>,
   ];
 
+  useEffect(() => {
+    window.addEventListener("scroll", stickNavbar);
+    return () => window.removeEventListener("scroll", stickNavbar);
+  }, []);
+
+  const stickNavbar = () => {
+    if (window !== undefined) {
+      const windowHeight = window.scrollY;
+      // window height changed for the demo
+      windowHeight > 132 ? setStickyClass("sticky-nav") : setStickyClass("");
+    }
+  };
+
   return (
     <>
-      <header className="header">
+      <header className="header" ref={refHome}>
         <div className="inner-container">
           <img src="./logo1.png" alt="" />
           <div className="header-info">
@@ -149,24 +219,58 @@ function App() {
         </div>
       </header>
 
-      <section className="landing">
-        <div className="inner-container-nav">
+      <section className="landing" ref={refLanding}>
+        <div className={`inner-container-nav ${stickyClass}`}>
           <nav className="navbar">
             <ul>
               <li>
-                <a href="#">Acceuil</a>
+                <a
+                  className={isHomeVisible ? "active" : ""}
+                  onClick={() => handleClickHome()}
+                >
+                  Acceuil
+                </a>
               </li>
               <li>
-                <a href="#">Nos services</a>
+                <a
+                  className={
+                    isServicesVisible ||
+                    isBgImgVisible ||
+                    isAbtSingleVisible ||
+                    isStatsVisible
+                      ? "active"
+                      : ""
+                  }
+                  onClick={() => handleClickServices()}
+                >
+                  Nos services
+                </a>
               </li>
               <li>
-                <a href="#">Nos partenaires</a>
+                <a
+                  className={isPartnersVisible ? "active" : ""}
+                  onClick={() => handleClickPArtners()}
+                >
+                  Nos partenaires
+                </a>
               </li>
               <li>
-                <a href="#">Notre équipe</a>
+                <a
+                  className={isTeamVisible ? "active" : ""}
+                  onClick={() => handleClickTeam()}
+                >
+                  Notre équipe
+                </a>
               </li>
               <li>
-                <a href="#">Contacts</a>
+                <a
+                  className={
+                    isContactsVisible || isFooterVisible ? "active" : ""
+                  }
+                  onClick={() => handleClickContacts()}
+                >
+                  Contacts
+                </a>
               </li>
             </ul>
             <div className="social-media">
@@ -197,12 +301,18 @@ function App() {
               offrons une gamme complète de services d'expédition et de
               livraison des matériels et marchandises.
             </p>
-            <button>Explorer</button>
+            <a
+              href="https://drive.google.com/file/d/1caYj3ewufLasgQJ6xdisszWAK-d62LNW/view?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Explorer
+            </a>
           </div>
         </div>
       </section>
 
-      <section className="about">
+      <section className="about" ref={refServices}>
         <div className="inner-container">
           <div className="about-title">
             <span>Ce que nous faisons</span>
@@ -315,9 +425,9 @@ function App() {
         </div>
       </section>
 
-      <section className="bg-img"></section>
+      <section className="bg-img" ref={refBgImg}></section>
 
-      <section className="about-single">
+      <section className="about-single" ref={refAbtSingle}>
         <div className="inner-container">
           <div className="single-leftsection">
             <span>Pourquoi travailler avec nous ?</span>
@@ -354,7 +464,7 @@ function App() {
         </div>
       </section>
 
-      <section className="stats">
+      <section className="stats" ref={refStats}>
         <div className="inner-container">
           <div
             className="stat-details"
@@ -390,7 +500,7 @@ function App() {
         </div>
       </section>
 
-      <section className="values">
+      <section className="values" ref={refValues}>
         <div className="inner-container">
           <h2>
             Apportez de la valeur à votre chaine <br />
@@ -427,7 +537,7 @@ function App() {
 
       <section className="background-cover"></section>
 
-      <section className="partners">
+      <section className="partners" ref={refPartners}>
         <div className="inner-container">
           <span>Nos parténaires</span>
           <h4>Ils nous ont fait confiance</h4>
@@ -450,7 +560,7 @@ function App() {
         </div>
       </section>
 
-      <section className="testimonies">
+      <section className="testimonies" ref={refTestimonies}>
         <div className="inner-container">
           <div className="testi-header">
             <div className="testi-title">
@@ -485,7 +595,7 @@ function App() {
         </div>
       </section>
 
-      <section className="team">
+      <section className="team" ref={refTeam}>
         <div className="inner-container">
           <div className="team-title">
             <span>L'équipe des experts</span>
@@ -502,12 +612,12 @@ function App() {
                 >
                   <BsTwitter size={24} color="#ffffff" />
                 </a>
-                {/* <a href="http://" target="_blank" rel="noopener noreferrer">
+                {/* {/* <a href="http://" target="_blank" rel="noopener noreferrer">
                   <BsFacebook size={24} color="#ffffff" />
-                </a>
+                </a> */}
                 <a href="http://" target="_blank" rel="noopener noreferrer">
                   <BsInstagram size={24} color="#ffffff" />
-                </a> */}
+                </a>
               </div>
               <div className="team-identifier">
                 <h6>Cedric NYEMBWE</h6>
@@ -524,9 +634,9 @@ function App() {
                 <a href="http://" target="_blank" rel="noopener noreferrer">
                   <BsFacebook size={24} color="#ffffff" />
                 </a>
-                <a href="http://" target="_blank" rel="noopener noreferrer">
+                {/* <a href="http://" target="_blank" rel="noopener noreferrer">
                   <BsInstagram size={24} color="#ffffff" />
-                </a>
+                </a> */}
               </div>
               <div className="team-identifier">
                 <h6>Sarah KUBANGU</h6>
@@ -537,7 +647,7 @@ function App() {
         </div>
       </section>
 
-      <section className="contact">
+      <section className="contact" ref={refContacts}>
         <div className="inner-container">
           <div className="contact-left">
             <span>Nos contacts</span>
@@ -599,9 +709,9 @@ function App() {
         </div>
       </section>
 
-      <section className="bg-img2"></section>
+      <section className="bg-img2" ref={refBgImg2}></section>
 
-      <section className="footer">
+      <section className="footer" ref={refFooter}>
         <div className="inner-container-title">
           <div className="inner-container-wrapper">
             <div className="title-logo">
@@ -649,19 +759,19 @@ function App() {
             <div className="footer-section2">
               <ul>
                 <li>
-                  <a href="#">Acceuil</a>
+                  <a onClick={() => handleClickHome()}>Acceuil</a>
                 </li>
                 <li>
-                  <a href="#">Nos services</a>
+                  <a onClick={() => handleClickServices()}>Nos services</a>
                 </li>
                 <li>
-                  <a href="#">Nos partenaires</a>
+                  <a onClick={() => handleClickPArtners()}>Nos partenaires</a>
                 </li>
                 <li>
-                  <a href="#">Notre équipe</a>
+                  <a onClick={() => handleClickTeam()}>Notre équipe</a>
                 </li>
                 <li>
-                  <a href="#">Contacts</a>
+                  <a onClick={() => handleClickContacts()}>Contacts</a>
                 </li>
               </ul>
             </div>
