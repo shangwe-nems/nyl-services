@@ -19,6 +19,7 @@ import {
   BsFacebook,
   BsInstagram,
   BsLinkedin,
+  BsList,
   BsQuote,
   BsTelephone,
   BsTwitter,
@@ -40,7 +41,7 @@ function App() {
   const theme = useMantineTheme();
   const [opened, { open, close }] = useDisclosure(false);
   const [stickyClass, setStickyClass] = useState("");
-  // const [isNavExpanded, setIsNavExpanded] = useState(false);
+  const [isNavExpanded, setIsNavExpanded] = useState(false);
 
   const refHome = useRef<null | HTMLDivElement>(null);
   const refLanding = useRef<null | HTMLDivElement>(null);
@@ -68,27 +69,27 @@ function App() {
 
   const handleClickHome = () => {
     refHome.current?.scrollIntoView({ behavior: "smooth" });
-    // setIsNavExpanded(false);
+    setIsNavExpanded(false);
   };
 
   const handleClickServices = () => {
     refServices.current?.scrollIntoView({ behavior: "smooth" });
-    // setIsNavExpanded(false);
+    setIsNavExpanded(false);
   };
 
   const handleClickPArtners = () => {
     refPartners.current?.scrollIntoView({ behavior: "smooth" });
-    // setIsNavExpanded(false);
+    setIsNavExpanded(false);
   };
 
   const handleClickTeam = () => {
     refTeam.current?.scrollIntoView({ behavior: "smooth" });
-    // setIsNavExpanded(false);
+    setIsNavExpanded(false);
   };
 
   const handleClickContacts = () => {
     refContacts.current?.scrollIntoView({ behavior: "smooth" });
-    // setIsNavExpanded(false);
+    setIsNavExpanded(false);
   };
 
   const items = [
@@ -179,8 +180,20 @@ function App() {
   return (
     <>
       <header className="header" ref={refHome}>
-        <div className="inner-container">
+        <div
+          className={
+            isNavExpanded ? "inner-container expanded" : "inner-container"
+          }
+        >
           <img src="./logo1.png" alt="" />
+          <button
+            className="hamburger"
+            onClick={() => {
+              setIsNavExpanded(!isNavExpanded);
+            }}
+          >
+            <BsList size={28} />
+          </button>
           <div className="header-info">
             <div className="header-info-item">
               <span>
@@ -217,7 +230,7 @@ function App() {
 
       <section className="landing" ref={refLanding}>
         <div className={`inner-container-nav ${stickyClass}`}>
-          <nav className="navbar">
+          <nav className={isNavExpanded ? "navbar expanded" : "navbar"}>
             <ul>
               <li>
                 <a
@@ -317,9 +330,9 @@ function App() {
 
           <div className="about-maincontainer">
             <div className="about-container">
-              <span>
-                <GiCrossedChains size={64} color="#0f9450" />
-              </span>
+              <div className="icon-cont">
+                <GiCrossedChains />
+              </div>
               <div className="about-details-list">
                 <h4>Supply chain global</h4>
                 <p>Une approche de bout-en-bout pour une vision globale.</p>
@@ -335,9 +348,9 @@ function App() {
             </div>
 
             <div className="about-container">
-              <span>
-                <GiCommercialAirplane size={64} color="#0f9450" />
-              </span>
+              <div className="icon-cont">
+                <GiCommercialAirplane />
+              </div>
               <div className="about-details-list">
                 <h4>Transport multimodal</h4>
                 <p>Une gestion optimisés des flux</p>
@@ -350,9 +363,9 @@ function App() {
             </div>
 
             <div className="about-container">
-              <span>
-                <GiSpikedFence size={64} color="#0f9450" />
-              </span>
+              <div className="icon-cont">
+                <GiSpikedFence />
+              </div>
               <div className="about-details-list">
                 <h4>Douane et conformité reglementaire</h4>
                 <p>Un atout pour la fluidité de la chaine logistique</p>
@@ -365,9 +378,9 @@ function App() {
             </div>
 
             <div className="about-container">
-              <span>
-                <GiCargoCrane size={64} color="#0f9450" />
-              </span>
+              <div className="icon-cont">
+                <GiCargoCrane />
+              </div>
               <div className="about-details-list">
                 <h4>Projets industriels</h4>
                 <p>Des solutions sur mesure pour des projets d’envergure</p>
@@ -380,9 +393,9 @@ function App() {
             </div>
 
             <div className="about-container">
-              <span>
-                <GiHandTruck size={64} color="#0f9450" />
-              </span>
+              <div className="icon-cont">
+                <GiHandTruck />
+              </div>
               <div className="about-details-list">
                 <h4>Logistique contractuelle</h4>
                 <p>
@@ -398,9 +411,9 @@ function App() {
             </div>
 
             <div className="about-container">
-              <span>
-                <GiMicroscope size={64} color="#0f9450" />
-              </span>
+              <div className="icon-cont">
+                <GiMicroscope />
+              </div>
               <div className="about-details-list">
                 <h4>Laboratoire Industriel</h4>
                 <p>
@@ -810,8 +823,8 @@ function App() {
         opened={opened}
         onClose={close}
         radius="xs"
-        padding="xl"
-        size={640}
+        padding="md"
+        size="lg"
         bg={theme.colors.dark["2"]}
         withOverlay
         withCloseButton={false}
@@ -846,16 +859,16 @@ function App() {
                   label="Veuillez indiquer l'urgence de votre demande"
                 />
               </Grid.Col>
-              <Grid.Col span={6}>
+              <Grid.Col xl={6} md={6} xs={12}>
                 <TextInput type="text" description="Votre nom complet*" />
               </Grid.Col>
-              <Grid.Col span={6}>
+              <Grid.Col xl={6} md={6} xs={12}>
                 <TextInput type="text" description="Ville*" />
               </Grid.Col>
-              <Grid.Col span={6}>
+              <Grid.Col xl={6} md={6} xs={12}>
                 <TextInput type="text" description="Numero de téléphone*" />
               </Grid.Col>
-              <Grid.Col span={6}>
+              <Grid.Col xl={6} md={6} xs={12}>
                 <TextInput type="text" description="Adresse email" />
               </Grid.Col>
               <Grid.Col span={12}>
