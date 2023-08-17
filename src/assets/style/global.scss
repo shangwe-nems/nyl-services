@@ -1464,26 +1464,6 @@ body {
       // }
     }
 
-    .input-area {
-      // width: 800px;
-      // text-align: center;
-
-      //   textarea {
-      //     width: 800px;
-      //     height: 180px;
-      //     background-color: #2b4a78;
-      //     border: 1px solid #fff;
-      //     color: #ffffff;
-      //     padding: 14px 18px;
-      //     font-family: Bahnschrift;
-
-      //     &::placeholder {
-      //       color: whitesmoke;
-      //       font-weight: 300;
-      //     }
-      //   }
-    }
-
     button {
       margin-top: 8px;
       text-transform: uppercase;
@@ -1588,9 +1568,6 @@ body {
             font-size: 18px;
             border-block-end: 1px solid #1e4f99;
             width: 100%;
-
-            a {
-            }
           }
 
           .active {
@@ -2022,9 +1999,6 @@ body {
             font-size: 18px;
             border-block-end: 1px solid #1e4f99;
             width: 100%;
-
-            a {
-            }
           }
 
           .active {
