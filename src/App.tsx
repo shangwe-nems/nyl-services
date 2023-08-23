@@ -34,8 +34,8 @@ import {
   GiReceiveMoney,
   GiSpikedFence,
 } from "react-icons/gi";
+import { toast } from "react-toastify";
 import { useIsVisible } from "./hooks/useIsVisible";
-// import QuoteForm from "./components/QuoteForm";
 
 function App() {
   const theme = useMantineTheme();
@@ -177,6 +177,72 @@ function App() {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
+    const values = {
+      full_name: e.target.full_name.value,
+      email: e.target.email.value,
+      phone: e.target.phone.value,
+      city: e.target.city.value,
+      message: e.target.message.value,
+    };
+
+    const requestOptions = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    };
+
+    fetch(
+      "https://email-api-mjum.onrender.com/email/contact",
+      requestOptions
+    ).then((response) => {
+      console.log("Res: ", response);
+      if (response.status === 201) {
+        toast("Votre message a été envoyé avec succés");
+      }
+    });
+    e.target.reset();
+  };
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleSubmitQuote = async (e: any) => {
+    e.preventDefault();
+
+    const values = {
+      full_name: e.target.full_name.value,
+      email: e.target.email.value,
+      phone: e.target.phone.value,
+      city: e.target.city.value,
+      message: e.target.message.value,
+      evaluation: e.target.evaluation.checked,
+      installation: e.target.installation.checked,
+      maintenance: e.target.maintenance.checked,
+      livraison: e.target.livraison.checked,
+      autre: e.target.autre.checked,
+      urgency: e.target.urgency.value,
+    };
+
+    const requestOptions = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    };
+
+    fetch(
+      "https://email-api-mjum.onrender.com/email/quote",
+      requestOptions
+    ).then((response) => {
+      if (response.status === 201) {
+        toast("Votre requete a été envoyé avec succés");
+
+        close();
+      }
+    });
+    e.target.reset();
+  };
+
   return (
     <>
       <header className="header" ref={refHome}>
@@ -284,16 +350,31 @@ function App() {
             </ul>
             <div className="social-media">
               <span>
-                <BsFacebook size={22} color="#fff" />
+                <a
+                  href="https://instagram.com/nylservices?igshid=NGExMmI2YTkyZg=="
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BsInstagram size={22} color="#fff" />
+                </a>
               </span>
               <span>
-                <BsInstagram size={22} color="#fff" />
+                <a
+                  href="https://twitter.com/NylSarl?t=igCK6RC8FrN9ofBJ4dBtSQ&s=08"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BsTwitter size={22} color="#fff" />
+                </a>
               </span>
               <span>
-                <BsTwitter size={22} color="#fff" />
-              </span>
-              <span>
-                <BsLinkedin size={22} color="#fff" />
+                <a
+                  href="https://www.linkedin.com/company/nylservices/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BsLinkedin size={22} color="#fff" />
+                </a>
               </span>
               <button className="request-quote" onClick={open}>
                 Démander Dévis
@@ -698,21 +779,35 @@ function App() {
             </div>
           </div>
           <div className="contact-right">
-            <form>
+            <form onSubmit={handleSubmit}>
               <div className="input-row">
-                <input type="text" placeholder="Votre nom*" />
-                <input type="text" placeholder="Email*" />
+                <input
+                  type="text"
+                  placeholder="Votre nom*"
+                  name="full_name"
+                  required
+                />
+                <input type="text" placeholder="Email*" name="email" required />
               </div>
               <div className="input-row">
-                <input type="text" placeholder="Numero de téléphone*" />
-                <input type="text" placeholder="Ville*" />
+                <input
+                  type="text"
+                  placeholder="Numéro de téléphone*"
+                  name="phone"
+                  required
+                />
+                <input type="text" placeholder="Ville*" name="city" />
               </div>
 
               <div className="input-area">
-                <textarea placeholder="Votre message*" />
+                <textarea
+                  placeholder="Votre message*"
+                  name="message"
+                  required
+                />
               </div>
 
-              <button>Envoyer message</button>
+              <button type="submit">Envoyer message</button>
             </form>
           </div>
         </div>
@@ -791,18 +886,30 @@ function App() {
                 {/* <button>Send now</button> */}
                 <ul>
                   <li>
-                    <a href="#">
+                    <a
+                      href="https://www.linkedin.com/company/nylservices/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <BsLinkedin size={24} />
                     </a>
                   </li>
                   <li>
-                    <a href="#">
+                    <a
+                      href="https://twitter.com/NylSarl?t=igCK6RC8FrN9ofBJ4dBtSQ&s=08"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <BsTwitter size={24} />
                     </a>
                   </li>
                   <li>
-                    <a href="#">
-                      <BsFacebook size={24} />
+                    <a
+                      href="https://instagram.com/nylservices?igshid=NGExMmI2YTkyZg=="
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <BsInstagram size={24} />
                     </a>
                   </li>
                 </ul>
@@ -833,61 +940,78 @@ function App() {
         {/* <CreateSchool /> */}
         {/* </FormLayout> */}
         <div className="quote-form">
-          <form>
-            <Grid className="input-check">
-              <Grid.Col span={12}>
-                <h4>Formulaire de demande de devis</h4>
-                <p>
-                  Demandez un devis pour obtenir une tarification personnalisée.
-                  Veuillez prendre un moment pour remplir le formulaire.
-                </p>
-                <Divider />
-              </Grid.Col>
-              <Grid.Col span={12}>
-                <Checkbox label="Evaluation" mb={8} />
-                <Checkbox label="Installation" mb={8} />
-                <Checkbox label="Maintenance" mb={8} />
-                <Checkbox label="Livraison" mb={8} />
-                <Checkbox label="Autre" mb={8} />
-              </Grid.Col>
-              <Grid.Col span={12}>
-                <Textarea label="Veuillez nous fournir toute information que vous jugez importante" />
-              </Grid.Col>
-              <Grid.Col span={12}>
-                <Select
-                  data={["Critique", "Majeur", "Moyen", "Mineur"]}
-                  label="Veuillez indiquer l'urgence de votre demande"
-                />
-              </Grid.Col>
-              <Grid.Col xl={6} md={6} xs={12}>
-                <TextInput type="text" description="Votre nom complet*" />
-              </Grid.Col>
-              <Grid.Col xl={6} md={6} xs={12}>
-                <TextInput type="text" description="Ville*" />
-              </Grid.Col>
-              <Grid.Col xl={6} md={6} xs={12}>
-                <TextInput type="text" description="Numero de téléphone*" />
-              </Grid.Col>
-              <Grid.Col xl={6} md={6} xs={12}>
-                <TextInput type="text" description="Adresse email" />
-              </Grid.Col>
-              <Grid.Col span={12}>
-                <Button>Envoyer message</Button>
-              </Grid.Col>
-            </Grid>
-            {/* <div className="input-row">
-          
-          
-        </div>
-        <div className="input-row">
-          
-          
-        </div>
-
-        <div className="input_row">
-
-        </div> */}
-          </form>
+          <div className="quote-form">
+            <form onSubmit={handleSubmitQuote}>
+              <Grid className="input-check">
+                <Grid.Col span={12}>
+                  <h4>Formulaire de demande de dévis</h4>
+                  <p>
+                    Demandez un devis pour obtenir une tarification
+                    personnalisée. Veuillez prendre un moment pour remplir le
+                    formulaire.
+                  </p>
+                  <Divider />
+                </Grid.Col>
+                <Grid.Col span={12}>
+                  <Checkbox label="Evaluation" name="evaluation" />
+                  <Checkbox label="Installation" name="installation" />
+                  <Checkbox label="Maintenance" name="maintenance" />
+                  <Checkbox label="Livraison" name="livraison" />
+                  <Checkbox label="Autre" name="autre" />
+                </Grid.Col>
+                <Grid.Col span={12}>
+                  <Textarea
+                    label="Veuillez nous fournir toute information que vous jugez importante"
+                    name="message"
+                    required
+                  />
+                </Grid.Col>
+                <Grid.Col span={12}>
+                  <Select
+                    data={["Critique", "Majeur", "Moyen", "Mineur"]}
+                    label="Veuillez indiquer l'urgence de votre demande"
+                    name="urgency"
+                    required
+                  />
+                </Grid.Col>
+                <Grid.Col span={6}>
+                  <TextInput
+                    type="text"
+                    placeholder="Votre nom complet*"
+                    name="full_name"
+                    required
+                  />
+                </Grid.Col>
+                <Grid.Col span={6}>
+                  <TextInput
+                    type="text"
+                    placeholder="Ville*"
+                    name="city"
+                    required
+                  />
+                </Grid.Col>
+                <Grid.Col span={6}>
+                  <TextInput
+                    type="text"
+                    placeholder="Numéro de téléphone*"
+                    name="phone"
+                    required
+                  />
+                </Grid.Col>
+                <Grid.Col span={6}>
+                  <TextInput
+                    type="text"
+                    placeholder="Adresse email"
+                    name="email"
+                    required
+                  />
+                </Grid.Col>
+                <Grid.Col span={12}>
+                  <Button type="submit">Envoyer message</Button>
+                </Grid.Col>
+              </Grid>
+            </form>
+          </div>
         </div>
       </Modal>
     </>

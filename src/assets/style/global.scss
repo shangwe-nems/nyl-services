@@ -113,7 +113,7 @@ body {
     height: 68px;
     display: grid;
     place-content: center;
-    animation: myAnim 4s ease-in 0s 1 normal forwards;
+    animation: myAnim 2s ease-in 0s 1 normal forwards;
 
     .navbar {
       width: 1200px;
@@ -235,7 +235,7 @@ body {
         // background: -webkit-linear-gradient(#1d5699, #2b4a78, #0f9450);
         // -webkit-background-clip: text;
         // -webkit-text-fill-color: transparent;
-        animation: myAnim 4s ease 0s 1 normal forwards;
+        animation: myAnim 2s ease 0s 1 normal forwards;
       }
 
       p {
@@ -248,7 +248,7 @@ body {
         line-height: 24px;
         text-shadow: 1px 1px 2px #2b4a78;
         margin-bottom: 28px;
-        animation: myAnim 2s ease 3s 1 normal forwards;
+        animation: myAnim 2s ease 1s 1 normal forwards;
       }
 
       a {
@@ -266,7 +266,7 @@ body {
         font-weight: 600;
         // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
         position: relative;
-        animation: myAnim 2s ease-in 2s 1 normal forwards;
+        animation: myAnim 2s ease-in 1s 1 normal forwards;
 
         &::before {
           content: "";
