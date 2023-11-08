@@ -702,9 +702,9 @@ function App() {
                 >
                   <BsTwitter size={24} color="#ffffff" />
                 </a>
-                {/* {/* <a href="http://" target="_blank" rel="noopener noreferrer">
+                <a href="http://" target="_blank" rel="noopener noreferrer">
                   <BsFacebook size={24} color="#ffffff" />
-                </a> */}
+                </a>
                 <a href="http://" target="_blank" rel="noopener noreferrer">
                   <BsInstagram size={24} color="#ffffff" />
                 </a>
