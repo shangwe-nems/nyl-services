@@ -692,7 +692,7 @@ function App() {
             <h4>Rencontrer notre équipe</h4>
           </div>
           <div className="team-container">
-            <div className="team-item">
+{/*             <div className="team-item">
               <img src="./boss.jpg" alt="" />
               <div className="team-social-media">
                 <a
@@ -713,7 +713,7 @@ function App() {
                 <h6>Cedric NYEMBWE</h6>
                 <p>Fondateur</p>
               </div>
-            </div>
+            </div> */}
 
             <div className="team-item">
               <img src="./team2.jpg" alt="" />
