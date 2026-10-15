@@ -1,49 +1,59 @@
-import type { RefObject } from "react";
+import { Link } from "react-router";
 import { BsClock, BsEnvelopeAt, BsList, BsTelephone } from "react-icons/bs";
-import { CONTACT_INFO } from "../data/site";
+import { CONTACT_INFO, SITE_NAME } from "../content/site";
 
 interface HeaderProps {
-  domRef: RefObject<HTMLDivElement>;
   isNavExpanded: boolean;
   onToggleNav: () => void;
 }
 
-function Header({ domRef, isNavExpanded, onToggleNav }: HeaderProps) {
+/**
+ * Masthead: logo, the three contact shortcuts and - below 1140px, where the
+ * navigation bar is hidden - the button that opens the mobile drawer.
+ *
+ * The header and the footer show the *first* email and phone only; the full
+ * list, including the office address, is published in the contact section.
+ */
+function Header({ isNavExpanded, onToggleNav }: HeaderProps) {
   return (
-    <header className="header" ref={domRef}>
-      <div
-        className={
-          isNavExpanded ? "inner-container expanded" : "inner-container"
-        }
-      >
-        <img src="./logo1.png" alt="" />
-        <button className="hamburger" onClick={onToggleNav}>
+    <header className="header">
+      <div className="inner-container">
+        <Link to="/" aria-label={SITE_NAME}>
+          <img src="/logo1.png" alt={SITE_NAME} />
+        </Link>
+        <button
+          type="button"
+          className={isNavExpanded ? "hamburger active" : "hamburger"}
+          onClick={onToggleNav}
+          aria-expanded={isNavExpanded}
+          aria-label="Ouvrir le menu"
+        >
           <BsList size={28} />
         </button>
         <div className="header-info">
           <div className="header-info-item">
             <span>
-              <BsEnvelopeAt color="#ffffff" size={22.3} />
+              <BsEnvelopeAt size={22.3} />
             </span>
             <div className="header-info-item-content">
               <h6>Email</h6>
-              <p>{CONTACT_INFO.email}</p>
+              <p>{CONTACT_INFO.emails[0]}</p>
             </div>
           </div>
 
           <div className="header-info-item">
             <span>
-              <BsTelephone color="#ffffff" size={22.3} />
+              <BsTelephone size={22.3} />
             </span>
             <div className="header-info-item-content">
               <h6>Appelez-nous</h6>
-              <p>{CONTACT_INFO.phone}</p>
+              <p>{CONTACT_INFO.phones[0]}</p>
             </div>
           </div>
 
           <div className="header-info-item">
             <span>
-              <BsClock color="#ffffff" size={22.3} />
+              <BsClock size={22.3} />
             </span>
             <div className="header-info-item-content">
               <h6>{CONTACT_INFO.openingHours}</h6>

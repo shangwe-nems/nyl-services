@@ -1,100 +1,120 @@
-import type { RefObject } from "react";
 import { BsEnvelopeAt, BsTelephone } from "react-icons/bs";
-import { CONTACT_INFO, FOOTER_SOCIAL_LINKS, NAV_ITEMS } from "../data/site";
-import type { NavHandlers } from "../types";
+import { LEGAL_IDENTITY, LEGAL_NAME, OFFER_SUMMARY } from "../content/company";
+import { NAV_ITEMS, sectionHref } from "../content/navigation";
+import { CONTACT_INFO, FOOTER_SOCIAL_LINKS, SITE_NAME } from "../content/site";
+import { useReveal } from "../hooks/useReveal";
 
-interface FooterProps {
-  domRef: RefObject<HTMLDivElement>;
-  handlers: NavHandlers;
-}
+/**
+ * Site footer: brand, contact shortcuts, menu, social links and the legal line.
+ *
+ * The menu is the same `NAV_ITEMS` list the navigation bar renders - built as
+ * in-page anchors, like the bar - and the contact block shows the first email
+ * and phone, the full list and the office address being published in the
+ * contact section.
+ *
+ * `LEGAL_IDENTITY` (RCCM, Id. Nat., Impôt, direction) was published on the
+ * retired `/contact` page; it lives here now that the site is one page. It is
+ * front-facing registration data, so it stays plain text rather than being
+ * dropped with the route.
+ */
+function Footer() {
+  const { ref, revealed } = useReveal<HTMLElement>();
 
-function Footer({ domRef, handlers }: FooterProps) {
   return (
-    <section className="footer" ref={domRef}>
-      <div className="inner-container-title">
-        <div className="inner-container-wrapper">
-          <div className="title-logo">
-            <img src="./logo2.png" alt="" />
-          </div>
-          <div className="title-pages">
-            <h6>Menu</h6>
-          </div>
-          <div className="title-subs">
-            <h6>Médias sociaux</h6>
-          </div>
-        </div>
-      </div>
+    <footer className="footer reveal" ref={ref} data-revealed={revealed}>
       <div className="inner-container">
-        <div className="inner-container-wrapper">
-          <div className="footer-section1">
-            <p>
-              Nous mettons à la disposition de nos clients notre expertise et
-              offrons une gamme complète de services d'expédition et de
-              livraison des materiels et marchandises.
-            </p>
-            <div className="footer-items">
-              <div className="footer-item-wrapper">
-                <div className="footer-item-icon">
-                  <BsEnvelopeAt size={24} />
-                </div>
-                <div className="footer-item-content">
-                  <h6>Email</h6>
-                  <p>{CONTACT_INFO.email}</p>
-                </div>
-              </div>
+        <div className="footer-grid reveal-stagger">
+          <div className="footer-brand">
+            <img src="/logo2.png" alt={SITE_NAME} loading="lazy" decoding="async" />
+            <p>{OFFER_SUMMARY}</p>
+          </div>
 
-              <div className="footer-item-wrapper">
-                <div className="footer-item-icon">
-                  <BsTelephone size={24} />
-                </div>
-                <div className="footer-item-content">
-                  <h6>Appelez-nous</h6>
-                  <p>{CONTACT_INFO.phone}</p>
-                </div>
+          <div className="footer-contact">
+            <h3>Nous joindre</h3>
+            <div className="footer-item-wrapper">
+              <div className="footer-item-icon">
+                <BsEnvelopeAt size={24} />
+              </div>
+              <div className="footer-item-content">
+                <span>Email</span>
+                <p>{CONTACT_INFO.emails[0]}</p>
+              </div>
+            </div>
+
+            <div className="footer-item-wrapper">
+              <div className="footer-item-icon">
+                <BsTelephone size={24} />
+              </div>
+              <div className="footer-item-content">
+                <span>Appelez-nous</span>
+                <p>{CONTACT_INFO.phones[0]}</p>
               </div>
             </div>
           </div>
 
-          <div className="footer-section2">
+          <div className="footer-menu">
+            <h3>Menu</h3>
             <ul>
               {NAV_ITEMS.map((item) => (
-                <li key={item.target}>
-                  <a onClick={() => handlers[item.target]()}>{item.label}</a>
+                <li key={item.id}>
+                  <a href={sectionHref(item.id)}>{item.label}</a>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="footer-section3">
-            <div className="actions-media">
-              <ul>
-                {FOOTER_SOCIAL_LINKS.map((link) => {
-                  const Icon = link.icon;
-                  return (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Icon size={24} />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+          <div className="footer-social">
+            <h3>Médias sociaux</h3>
+            <ul>
+              {FOOTER_SOCIAL_LINKS.map((link) => {
+                const Icon = link.icon;
+
+                return (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={link.label}
+                    >
+                      <Icon size={24} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
+
+        <dl className="footer-legal reveal-stagger">
+          <div>
+            <dt>RCCM</dt>
+            <dd>{LEGAL_IDENTITY.rccm}</dd>
+          </div>
+          <div>
+            <dt>Id. Nat.</dt>
+            <dd>{LEGAL_IDENTITY.idNat}</dd>
+          </div>
+          <div>
+            <dt>Impôt</dt>
+            <dd>{LEGAL_IDENTITY.impot}</dd>
+          </div>
+          <div>
+            <dt>Direction</dt>
+            <dd>
+              {LEGAL_IDENTITY.manager.name} — {LEGAL_IDENTITY.manager.role}
+            </dd>
+          </div>
+        </dl>
       </div>
 
       <div className="copyright">
         <p>
-          Copyright &#169; {new Date().getFullYear()} Tout droits reservés |
-          Designed by D-CCB
+          Copyright &#169; {new Date().getFullYear()} {LEGAL_NAME} | Tous droits
+          réservés | Designed by D-CCB
         </p>
       </div>
-    </section>
+    </footer>
   );
 }
 

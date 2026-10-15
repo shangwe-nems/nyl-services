@@ -1,0 +1,8 @@
+# Design System Rules — DO NOT DEVIATE
+
+- All colors MUST come from tokens in `src/assets/style/global.scss` (or theme file).
+- All spacing MUST use the scale (--space-1 through --space-12). No arbitrary px.
+- Typography MUST use existing type classes/variants.
+- Do NOT introduce new colors, fonts, radii, shadows, or breakpoints.
+- Reuse existing components before creating new ones.
+- If a design requirement cannot be met with existing tokens/components, STOP and ask.

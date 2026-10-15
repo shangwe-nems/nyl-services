@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Generated from the route table in src/app/routes.ts. The site is a single
+  page: every other destination is an in-page anchor (#services, #realisations,
+  #a-propos, #equipe, #contacts), so this file lists exactly one URL. The
+  not-found route carries `noindex` and is deliberately absent.
+  Regenerate whenever the route table changes.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://nylservices.com/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

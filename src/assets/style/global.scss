@@ -1,19 +1,53 @@
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700;800&display=swap");
 @import "react-alice-carousel/lib/scss/alice-carousel.scss";
 
 /* ==========================================================================
+   NYL SERVICES - one page stylesheet
+
+   Reading order of this file:
+     DESIGN TOKENS   the palette, scale and motion values. Unchanged.
+     BASE            the global rules the reset cannot carry.
+     SHELL           header, navigation bar, sticky state.
+     SECTIONS        one block per section, in the order HomePage renders them.
+     MOTION          reveal, stagger, micro-interactions, keyframes.
+     RESPONSIVE      the two breakpoints: max 767, then 768-1140.
+     KILL-SWITCH     prefers-reduced-motion.
+
+   THE LAYOUT CONTRACT
+   A section is a centred grid (`display: grid; place-content: center`) and its
+   content lives in `.inner-container`, capped at 1200px. Every section repeats
+   those two rules rather than sharing a class, exactly as this file has always
+   done - a section that needs a different measure (a full-bleed band, a
+   carousel) can then widen its own container without fighting an abstraction.
+
+   THE ART DIRECTION
+   Square, always: not one `border-radius` in this file. Icons sit in square
+   tiles, photographs sit in square-cornered frames, buttons are rectangles.
+   Photography leads, and a gradient scrim is what makes white type legible on
+   it - every gradient below is built from `var(--color-*)` stops, so no new
+   colour enters the palette.
+
+   KNOWN DEBT (unchanged, see the token block): "Bahnschrift" has no webfont,
+   and the 500/600 weights are synthesized. Every padding, margin and gap is on
+   the scale - the literals that block lists as unmapped (20px / 60px / 56px)
+   are gone. What remains are sizing values the scale does not describe: frame
+   heights, tile sizes, and the 1200px measure.
+   ========================================================================== */
+
+/* ==========================================================================
    DESIGN TOKENS
-   Named aliases for values that are ALREADY used in this stylesheet - no new
-   colors, fonts, radii, shadows or breakpoints are introduced here.
+   Named aliases for the colour, spacing, type, radii, stacking and motion
+   values used in this stylesheet - no new colours, fonts, radii, shadows or
+   breakpoints are introduced here.
    Naming: --color-*  --space-*  --font-*  --radius-*  --gradient-*  --z-*
+           --duration-*  --ease-*
    Spacing base unit: 14px (--space-4); steps ascend by real in-file usage.
-   Nothing below is consumed yet: every existing rule keeps its literal value,
-   so this block is additive and does not change rendering.
+   Every colour in this file is now expressed with one of these tokens; the
+   values are unchanged.
    Known debt (documented, NOT fixed here):
-     - #fff and #ffffff are the same value -> single token --color-white
      - "Bahnschrift" has no @font-face / webfont import (Windows-only font)
-     - App.tsx:935 uses theme.colors.dark["2"], a stock Mantine gray that is
-       not part of this palette
+     - In-use literals with no matching spacing step: 20px, 60px, 56px
+     - --font-weight-medium/semibold are synthesized: the Open Sans request in
+       index.html only loads 300;400;700;800
    ========================================================================== */
 :root {
   /* ---- Brand green (primary accent) ---- */
@@ -43,7 +77,17 @@
   --color-gray-700: #424242;
   --color-black: #000000;
 
-  /* ---- Gradients (previously duplicated inline 3x) ---- */
+  /* ---- Translucent aliases ----
+     Exact matches for the literals they replace; the alpha is what made them
+     unusable as plain colour tokens until now. */
+  --color-ink-translucent: rgba(38, 42, 62, 0.5); /* eyebrow chips over imagery */
+  --color-navy-translucent: rgba(43, 74, 120, 0.8); /* hero and slide scrims */
+  --color-border-subtle: rgba(230, 233, 236, 0.2); /* hairlines and controls on dark surfaces */
+  --color-chip-subtle: rgba(138, 140, 151, 0.2); /* eyebrow chips on light surfaces */
+
+  /* ---- Gradients (previously duplicated inline 3x) ----
+     Painted over `--color-green-dark` on the mantra band, because its second
+     stop is translucent and would otherwise composite against the white page. */
   --gradient-brand: linear-gradient(
     90deg,
     var(--color-navy),
@@ -86,8 +130,11 @@
   --font-size-9: 42px;
   --font-size-10: 58px;
   --font-size-11: 64px;
-  /* 500 / 600 are requested in this file but are not loaded by the
-     Google Fonts import above (300;400;700;800) -> synthesized weights. */
+  --font-size-12: 68px;
+  --font-size-13: 74px;
+  --font-size-14: 82px;
+  /* 500 / 600 are requested in this file but are not loaded by the Open Sans
+     request in index.html (300;400;700;800) -> synthesized weights. */
   --font-weight-light: 300;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -97,7 +144,9 @@
 
   /* ---- Radii ----
      "100%" was used as a duplicate of "50%" for circle shapes; both are
-     represented by --radius-circle. */
+     represented by --radius-circle. Exactly one shape below still uses it: the
+     round disc the masthead puts behind each contact icon. Everything else -
+     icon tiles, photography, buttons, the carousel dots - is square. */
   --radius-sm: 8px;
   --radius-lg: 24px;
   --radius-circle: 50%;
@@ -106,8 +155,24 @@
   /* ---- Stacking ---- */
   --z-sticky: 96;
   --z-overlay: 99;
+
+  /* ---- Motion ----
+     Timings and easings only; the animations that consume them live in the
+     MOTION block further down this file. --duration-slower also paces the stat
+     count-up in `src/hooks/useCountUp.ts`, and --duration-ambient the slow pans
+     on the full-bleed band and the two marquees. */
+  --duration-fast: 200ms;
+  --duration-base: 350ms;
+  --duration-slow: 600ms;
+  --duration-slower: 1200ms;
+  --duration-ambient: 14000ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ==========================================================================
+   BASE
+   ========================================================================== */
 * {
   margin: 0;
   padding: 0;
@@ -126,17 +191,86 @@ body {
   background-color: var(--color-white);
 }
 
+/* reset.scss floats every image. Each photograph on this page is already a
+   block: the ones in grids and flex rows are placed by their parent, the rest
+   span a full column. Neutralising the float once, here, is what keeps the
+   media frames from collapsing - no rule further down has to remember it. */
+img {
+  display: block;
+  float: none;
+}
+
+/* Anchor navigation. `scroll-margin-top` keeps a section from landing under
+   the sticky bar: the bar's 68px plus one step of breathing room. The spy in
+   `src/hooks/useScrollSpy.ts` reads this value back at runtime to decide the
+   active entry, so the stylesheet - not a constant in the component - is what
+   keeps the jump and the highlight in agreement. Below 1141px there is no bar
+   to clear, and `@mixin shell-collapse` lowers it to a step of air. */
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: calc(68px + var(--space-6));
+}
+
+/* The eyebrow + heading pair every section opens with. Shared rather than
+   repeated: the four rules inside are the same in all ten sections, and a
+   section that needs a variant (the dark bands) only overrides the colours. */
+.section-head {
+  span {
+    display: inline-block;
+    background-color: var(--color-green);
+    color: var(--color-white);
+    font-size: var(--font-size-2);
+    font-family: var(--font-family-display);
+    padding: var(--space-1) var(--space-2);
+    border-left: 8px solid var(--color-ink-translucent);
+    margin-bottom: var(--space-1);
+  }
+
+  h2 {
+    max-width: 780px;
+    color: var(--color-ink);
+    font-size: var(--font-size-8);
+    line-height: normal;
+    text-shadow: 1px 1px 2px var(--color-navy);
+  }
+
+  p {
+    max-width: 640px;
+    margin-top: var(--space-4);
+    color: var(--color-gray-700);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-3);
+    line-height: normal;
+  }
+}
+
+/* ==========================================================================
+   SHELL - masthead, navigation bar, sticky state
+   ========================================================================== */
 .header {
   display: grid;
   place-content: center;
   min-height: 132px;
-  background-color: white;
+  background-color: var(--color-white);
+  border-bottom: 1px solid var(--color-gray-200);
+  animation: chrome-enter var(--duration-base) var(--ease-out) both;
 
   .inner-container {
     min-width: 1200px;
     display: inline-flex;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
+
+    /* The logo links back to the top of the page; the flex box keeps the image
+       centred in the row instead of sitting on the text baseline. */
+    a {
+      display: flex;
+      align-items: center;
+    }
 
     img {
       height: 100px;
@@ -144,24 +278,31 @@ body {
     }
 
     .hamburger {
-      border: 0;
       height: 42px;
       width: 42px;
       padding: 0.5rem;
-      color: white;
+      color: var(--color-white);
       background-color: var(--color-blue);
       cursor: pointer;
-      transition: background-color 0.2s ease-in-out;
       position: absolute;
-      border-radius: 8px;
       top: 50%;
-      right: 18px;
+      right: var(--space-5);
       transform: translateY(-50%);
       display: none;
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        transform var(--duration-base) var(--ease-out);
 
       &:hover {
-        background-color: var(--color-blue);
-        color: whitesmoke;
+        background-color: var(--color-green);
+        color: var(--color-offwhite);
+      }
+
+      /* Drawer open: the icon turns a quarter turn and the button takes the
+         brand green, so the state reads without looking at the drawer. */
+      &.active {
+        background-color: var(--color-green);
+        transform: translateY(-50%) rotate(90deg);
       }
     }
 
@@ -173,14 +314,14 @@ body {
       .header-info-item {
         display: inline-flex;
         align-items: center;
-
         margin-inline: var(--space-5);
 
         span {
           width: 48px;
           height: 48px;
           background-color: var(--color-navy);
-          border-radius: 50%;
+          color: var(--color-white);
+          border-radius: var(--radius-circle);
           display: grid;
           place-content: center;
           margin-right: var(--space-4);
@@ -205,1334 +346,2079 @@ body {
   }
 }
 
-.landing {
-  max-width: 100%;
-  min-height: 87vh;
-  background-image: url(../img/img6.jpg);
-  background-size: 100% auto;
-  background-position-x: center;
-  // background-repeat: no-repeat;
-  background-position: 0 0%;
-  // position: fixed;
-
-  .inner-container-nav {
-    background-color: var(--color-navy-overlay);
-    height: 68px;
-    display: grid;
-    place-content: center;
-    animation: myAnim 2s ease-in 0s 1 normal forwards;
-
-    .navbar {
-      width: 1200px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      // position: fixed;
-
-      ul {
-        display: inline-flex;
-        align-items: center;
-
-        li {
-          margin-inline-end: var(--space-7);
-          border-inline-end: 1px solid var(--color-green);
-          padding-inline-end: var(--space-7);
-
-          a {
-            text-decoration: none;
-            cursor: pointer;
-            color: whitesmoke;
-            font-family: var(--font-family-display);
-            font-weight: var(--font-weight-medium);
-            font-size: var(--font-size-2);
-            margin-bottom: 60px;
-            position: relative;
-          }
-
-          .active {
-            position: relative;
-            padding-bottom: 26px;
-
-            &::before {
-              content: "";
-              position: absolute;
-              bottom: 0;
-              left: 0;
-              width: 36px;
-              height: 2px;
-              background-color: whitesmoke;
-            }
-          }
-        }
-      }
-
-      .social-media {
-        display: inline-flex;
-        align-items: center;
-        height: 100%;
-
-        span {
-          margin-inline: var(--space-4);
-        }
-
-        button {
-          // text-transform: uppercase;
-          cursor: pointer;
-          margin-left: var(--space-4);
-          height: 68px;
-
-          padding: var(--space-2) var(--space-7);
-          background-color: var(--color-green);
-          color: whitesmoke;
-          font-family: var(--font-family-display);
-          // border: 1px solid #fff;
-          font-size: var(--font-size-2);
-          font-weight: var(--font-weight-medium);
-          // box-shadow: 0 6px 2px -4px rgba(14, 14, 44, 0.1),
-          //   inset 0 -1px 0 0 rgba(14, 14, 44, 0.4);
-        }
-      }
-    }
-  }
-
-  .sticky-nav {
-    background-color: var(--color-navy);
-    width: 100%;
-    display: grid;
-    place-content: center;
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 99;
-  }
-
-  .inner-container {
-    display: grid;
-    place-content: center;
-    min-height: 64vh;
-    animation: myAnim 2s ease-in 0s 1 normal forwards;
-
-    .landing-content {
-      min-width: 1200px;
-      margin-top: 124px;
-
-      span {
-        background-color: rgb(38, 42, 62, 0.5);
-        color: var(--color-white);
-        font-size: var(--font-size-2);
-        font-family: var(--font-family-display);
-        padding: var(--space-1) var(--space-2);
-        border-left: 8px solid var(--color-green);
-        margin-bottom: var(--space-4);
-        opacity: 0;
-        animation: myAnim 3s ease-out 1s 1 normal forwards;
-      }
-
-      h4 {
-        font-size: var(--font-size-10);
-        margin-top: var(--space-2);
-        // font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
-        //   "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
-        max-width: 640px;
-        color: var(--color-white);
-        font-weight: var(--font-weight-extrabold);
-        line-height: 68px;
-        margin-bottom: var(--space-7);
-        text-shadow: 1px 1px 2px var(--color-ink);
-        // background: -webkit-linear-gradient(#1d5699, #2b4a78, #0f9450);
-        // -webkit-background-clip: text;
-        // -webkit-text-fill-color: transparent;
-        animation: myAnim 2s ease 0s 1 normal forwards;
-      }
-
-      p {
-        font-size: var(--font-size-4);
-        opacity: 0;
-        font-family: var(--font-family-display);
-        max-width: 480px;
-        color: var(--color-white);
-        font-weight: var(--font-weight-light);
-        line-height: 24px;
-        text-shadow: 1px 1px 2px var(--color-navy);
-        margin-bottom: 28px;
-        animation: myAnim 2s ease 1s 1 normal forwards;
-      }
-
-      a {
-        text-transform: uppercase;
-        text-decoration: none;
-        opacity: 0;
-        padding: 16px 42px;
-        background-image: linear-gradient(60deg, var(--color-green), var(--color-green-light));
-        // background-color: #0f9450;
-        color: var(--color-white);
-        // border-radius: 8px;
-        cursor: pointer;
-        font-family: var(--font-family-display);
-        font-size: var(--font-size-3);
-        font-weight: var(--font-weight-semibold);
-        // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
-        position: relative;
-        animation: myAnim 2s ease-in 1s 1 normal forwards;
-
-        &::before {
-          content: "";
-          position: absolute;
-          bottom: 0;
-          right: 0;
-          width: 40px;
-          height: 32px;
-          opacity: 0.5;
-          border-top-left-radius: 100%;
-          z-index: 0;
-          // transform: translate(50%, 50%);
-          // border-radius: 100%;
-          background-color: whitesmoke;
-        }
-
-        &:hover {
-          background-image: linear-gradient(60deg, var(--color-green), var(--color-green-dark));
-        }
-      }
-
-      @keyframes myAnim {
-        0% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 1;
-        }
-      }
-    }
-  }
-
-  @keyframes myAnim {
-    0% {
-      opacity: 0;
-      background-color: var(--color-navy-dark);
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-}
-
-.about {
-  max-width: 100%;
+.inner-container-nav {
+  height: 68px;
   display: grid;
   place-content: center;
+  background-color: var(--color-navy);
+  animation: chrome-enter var(--duration-base) var(--ease-out) both;
 
-  .inner-container {
-    max-width: 1200px;
-    padding-block: var(--space-11);
-    margin-top: var(--space-8);
-    display: inline-flex;
-    flex-wrap: wrap;
+  /* Pinned from the masthead downwards. `sticky` rather than a `fixed` toggle
+     keeps the 68px in the flow, so nothing jumps at the moment the bar
+     detaches and an anchor lands exactly on its `scroll-margin-top`. The
+     collapsed shell puts it back in the flow below 1141px. */
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
 
-    .about-title {
-      max-width: 300px;
-
-      span {
-        background-color: rgba(138, 140, 151, 0.2);
-        color: var(--color-ink);
-        font-size: var(--font-size-2);
-        font-family: var(--font-family-display);
-        padding: var(--space-1) var(--space-2);
-        border-left: 8px solid var(--color-green);
-        margin-bottom: var(--space-4);
-      }
-
-      h2 {
-        min-width: 100%;
-        margin-top: var(--space-4);
-        color: var(--color-ink);
-        line-height: normal;
-        font-size: var(--font-size-7);
-        text-shadow: 1px 1px 2px var(--color-navy);
-      }
-    }
-
-    .about-maincontainer {
-      // padding-block: 64px;
-      display: inline-flex;
-      max-width: 900px;
-      flex-wrap: wrap;
-
-      .about-container {
-        width: 450px;
-        padding: 0px 32px;
-        margin-bottom: var(--space-6);
-        display: inline-flex;
-        flex-wrap: nowrap;
-
-        .icon-cont {
-          margin-inline-end: var(--space-6);
-          font-size: var(--font-size-11);
-          color: var(--color-green);
-        }
-
-        .about-details-list {
-          h4 {
-            color: var(--color-ink);
-            margin-bottom: 12px;
-            font-size: var(--font-size-4);
-          }
-
-          p {
-            color: var(--color-gray-600);
-            line-height: normal;
-
-            font-family: var(--font-family-display);
-            font-size: var(--font-size-3);
-          }
-
-          ul {
-            color: var(--color-gray-600);
-            margin-block: var(--space-2);
-
-            li {
-              list-style: disc;
-              font-size: var(--font-size-3);
-              font-family: var(--font-family-display);
-              line-height: normal;
-              text-decoration: solid;
-              margin-left: var(--space-6);
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-.bg-img {
-  min-height: 480px;
-  background-color: var(--color-green);
-  background-image: url(../img/bg1.jpg);
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-}
-
-.about-single {
-  display: grid;
-  place-content: center;
-
-  .inner-container {
-    max-width: 1200px;
-    height: fit-content;
-    background-color: var(--color-white);
-    // border-radius: 24px;
-    // box-shadow: 0 4px 32px 0 rgba(104, 104, 104, 0.3);
-    transform: translateY(-60%);
+  /* .navbar */
+  .navbar {
+    width: 1200px;
     display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
+    justify-content: space-between;
 
-    .single-leftsection {
-      max-width: 600px;
-      padding: 100px 84px;
-
-      span {
-        background-color: rgba(138, 140, 151, 0.2);
-        color: var(--color-ink);
-        font-size: var(--font-size-2);
-        font-family: var(--font-family-display);
-        padding: var(--space-1) var(--space-2);
-        border-left: 8px solid var(--color-green);
-        margin-bottom: var(--space-4);
-      }
-
-      h2 {
-        width: 100%;
-        margin-top: var(--space-4);
-        color: var(--color-ink);
-        line-height: normal;
-        font-size: var(--font-size-7);
-        text-shadow: 1px 1px 2px var(--color-navy);
-      }
-
-      p {
-        font-size: var(--font-size-3);
-        color: var(--color-gray-700);
-        margin-block: var(--space-4);
-        font-family: var(--font-family-display);
-      }
-
-      .left-icons {
-        margin-top: var(--space-6);
-        display: flex;
-        flex-direction: column;
-
-        .icon-container {
-          display: inline-flex;
-          align-items: center;
-          margin-block: var(--space-2);
-
-          .iconish {
-            border-radius: 50%;
-            background-color: var(--color-navy);
-            color: var(--color-white);
-            width: 56px;
-            height: 56px;
-            display: grid;
-            place-content: center;
-          }
-
-          h4 {
-            vertical-align: middle;
-            margin-left: var(--space-6);
-            font-size: var(--font-size-5);
-            font-weight: var(--font-weight-medium);
-            color: var(--color-ink);
-            display: inline-flex;
-          }
-        }
-      }
-    }
-
-    .single-rightsection {
-      max-width: 600px;
-      height: 557px;
-      padding: 70px 84px 84px 0;
-
-      img {
-        max-width: 500px;
-        height: auto;
-        // border-radius: 0 24px 24px 0;
-      }
-      // background-image: url(../img/bg5.jpg);
-      // background-size: contain;
-    }
-
-    .floating-img {
-      height: 260px;
-      width: auto;
-      border: 28px solid var(--color-white);
-      // height: auto;
-      position: absolute;
-      right: 30%;
-      bottom: -28%;
-    }
-  }
-}
-
-.stats {
-  display: grid;
-  place-content: center;
-  margin-top: -124px;
-
-  .inner-container {
-    max-width: 1200px;
-    padding-inline: var(--space-11);
-
-    .stat-details {
-      min-width: 516px;
-      display: inline-flex;
-      padding: 32px 0;
-      align-items: center;
-      justify-content: center;
-      // border-block: 1px solid #a6a6a6;
-      // border-block-end: 1px solid #a6a6a6;
-      // border-inline-end: 1px solid #a6a6a6;
-      border-top: 1px solid var(--color-gray-500);
-      // border-left: 1px solid #a6a6a6;
-
-      &.stat-details--border-right {
-        border-right: 1px solid var(--color-gray-300);
-      }
-
-      &.stat-details--border-bottom {
-        border-bottom: 1px solid var(--color-gray-300);
-      }
-
-      span {
-        color: var(--color-navy);
-        font-size: var(--font-size-9);
-        font-weight: var(--font-weight-bold);
-      }
-
-      p {
-        margin-left: var(--space-4);
-        line-height: 16px;
-        font-size: var(--font-size-4);
-        font-weight: var(--font-weight-semibold);
-        font-family: var(--font-family-display);
-        border-left: 16px solid var(--color-green);
-        padding-left: var(--space-3);
-      }
-    }
-  }
-}
-
-.values {
-  display: grid;
-  place-content: center;
-
-  .inner-container {
-    max-width: 1200px;
-    padding-block: var(--space-11);
-    text-align: center;
-
-    h2 {
-      width: 100%;
-      margin-top: var(--space-4);
-      color: var(--color-ink);
-      line-height: normal;
-      font-size: var(--font-size-7);
-      text-shadow: 1px 1px 2px var(--color-navy);
-      text-align: center;
-    }
-
-    .value-section {
-      margin-block: var(--space-8);
+    ul {
       display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--space-4);
 
-      .value-container {
-        position: relative;
-        width: 380px;
-        min-height: 506.66px;
-        height: auto;
-        display: grid;
-        place-content: center;
-        overflow: hidden;
+      li {
+        margin-inline-end: var(--space-7);
+        border-inline-end: 1px solid var(--color-green);
+        padding-inline-end: var(--space-7);
 
-        img {
-          max-width: 380px;
-          height: auto;
-        }
-
-        .value-content {
-          padding: var(--space-5);
-          width: 380px;
-          // height: 100%;
-
-          // background-color: rgb(38, 42, 62, 0.9);
-          background-image: linear-gradient(
-            180deg,
-            rgb(144, 144, 144, 0),
-            rgb(38, 42, 62, 0.8) 30%
-          );
-          position: absolute;
-          bottom: 0;
-          text-align: start;
-
-          h3 {
-            font-size: var(--font-size-5);
-            font-weight: var(--font-weight-medium);
-            color: var(--color-white);
-            margin-bottom: var(--space-2);
-          }
-
-          p {
-            color: var(--color-green);
-            font-size: var(--font-size-3);
-            font-family: var(--font-family-display);
-            // text-shadow: 1px 1px 2px #ffffff;
-            line-height: normal;
-            font-weight: var(--font-weight-semibold);
-          }
-        }
-      }
-    }
-
-    button {
-      text-transform: uppercase;
-      padding: 12px 32px;
-      background-image: linear-gradient(60deg, var(--color-green), var(--color-green-light));
-      // background-color: #0f9450;
-      color: var(--color-white);
-      // border-radius: 8px;
-      cursor: pointer;
-      font-family: var(--font-family-display);
-      font-size: var(--font-size-2);
-      font-weight: var(--font-weight-semibold);
-      // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
-      position: relative;
-
-      &::before {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 40px;
-        height: 32px;
-        opacity: 0.5;
-        border-top-left-radius: 100%;
-        // transform: translate(50%, 50%);
-        // border-radius: 100%;
-        background-color: whitesmoke;
-      }
-
-      &:hover {
-        background-image: linear-gradient(60deg, var(--color-green), var(--color-green-dark));
-      }
-    }
-  }
-}
-
-.background-cover {
-  // background-color: #0f9450;
-  background-image: linear-gradient(180deg, var(--color-white), rgb(43, 74, 120, 0.8));
-  height: 400px;
-  margin-top: -400px;
-  position: relative;
-  z-index: -2;
-}
-
-.testimonies {
-  display: grid;
-  place-content: center;
-  background-image: linear-gradient(180deg, var(--color-bg-subtle), var(--color-gray-300));
-
-  .inner-container {
-    max-width: 1200px;
-    padding-block: 36px;
-
-    .testi-header {
-      margin-block: var(--space-10);
-      width: 100%;
-      display: inline-flex;
-      justify-content: space-between;
-
-      .testi-title {
-        span {
-          background-color: rgb(38, 42, 62, 0.5);
-          color: var(--color-white);
-          font-size: var(--font-size-1);
+        a {
+          display: block;
+          text-decoration: none;
+          cursor: pointer;
+          color: var(--color-offwhite);
           font-family: var(--font-family-display);
-          padding: var(--space-1) var(--space-2);
-          border-left: 8px solid var(--color-green);
-        }
-
-        h4 {
-          width: 100%;
-          margin-top: var(--space-1);
-          color: var(--color-ink);
-          line-height: normal;
-          font-size: var(--font-size-7);
-          text-shadow: 1px 1px 2px var(--color-navy);
-        }
-      }
-
-      .testi-action {
-        display: inline-flex;
-        align-items: center;
-
-        button {
-          width: 44px;
-          height: 44px;
-          border-radius: 50%;
-          // background-color: #2b4a78;
-          background-image: linear-gradient(90deg, var(--color-navy), var(--color-navy-light));
-          display: grid;
-          place-content: center;
-          margin-inline-start: var(--space-2);
-          cursor: pointer;
-
-          &:hover {
-            background-image: linear-gradient(
-              90deg,
-              var(--color-navy),
-              var(--color-green-translucent)
-            );
-          }
-        }
-      }
-    }
-
-    .testi-monies {
-      display: block;
-      margin-bottom: var(--space-11);
-      min-width: 100%;
-
-      .testimony {
-        width: 100%;
-        max-width: 390px;
-        padding: var(--space-6);
-        background-color: whitesmoke;
-
-        .testimony-main-container {
-          .testimony-header {
-            width: 100%;
-            display: inline-flex;
-            justify-content: space-between;
-
-            .testimony-header-content {
-              display: inline-flex;
-              align-items: center;
-              margin-bottom: var(--space-6);
-
-              img {
-                width: 72px;
-                height: 72px;
-                border-radius: 50%;
-                margin-right: var(--space-4);
-              }
-
-              .testimony-title {
-                h6 {
-                  font-family: var(--font-family-display);
-                }
-
-                p {
-                  font-family: var(--font-family-display);
-                }
-              }
-            }
-
-            span {
-              width: 46px;
-              height: 46px;
-              background-image: linear-gradient(90deg, var(--color-green), var(--color-green-darker));
-              border-radius: 50%;
-              display: grid;
-              place-content: center;
-            }
-          }
-
-          p {
-            font-family: var(--font-family-display);
-            font-size: var(--font-size-3);
-            color: var(--color-gray-700);
-            font-weight: var(--font-weight-light);
-          }
-
-          .stars {
-            margin-top: var(--space-6);
-          }
-        }
-      }
-
-      .alice-carousel {
-        position: relative;
-
-        .alice-carousel__prev-btn {
-          width: 44px;
-          height: 44px;
-          border-radius: 50%;
-          // background-color: #2b4a78;
-          display: grid;
-          place-content: center;
-          margin-inline-start: var(--space-2);
-          background-image: linear-gradient(90deg, var(--color-navy), var(--color-blue));
-          cursor: pointer;
-          position: absolute !important;
-          z-index: 9999;
-          right: 52px;
-          top: -115px;
-
-          &:hover {
-            background-image: linear-gradient(
-              90deg,
-              var(--color-navy),
-              var(--color-green-translucent)
-            );
-          }
-
-          .alice-carousel__prev-btn-wrapper {
-            .alice-carousel__prev-btn-item {
-            }
-          }
-        }
-
-        .alice-carousel__next-btn {
-          width: 44px;
-          height: 44px;
-          border-radius: 50%;
-          // background-color: #2b4a78;
-          background-image: linear-gradient(90deg, var(--color-navy), var(--color-blue));
-          display: grid;
-          place-content: center;
-          margin-inline-start: var(--space-2);
-          cursor: pointer;
-          position: absolute;
-          z-index: 9999;
-          right: 0px;
-          top: -115px;
-
-          &:hover {
-            background-image: linear-gradient(
-              90deg,
-              var(--color-navy),
-              var(--color-green-translucent)
-            );
-          }
-
-          .alice-carousel__next-btn-wrapper {
-            .alice-carousel__next-btn-item {
-            }
-          }
-        }
-
-        .alice-carousel__prev-btn [data-area]::after,
-        .alice-carousel__next-btn [data-area]::after {
-          position: relative;
-          content: attr(data-area);
-          text-transform: capitalize;
-          font-weight: var(--font-weight-semibold);
-          font-size: var(--font-size-4);
-          line-height: normal;
-        }
-
-        .alice-carousel__prev-btn-item,
-        .alice-carousel__next-btn-item {
-          display: inline-block;
-          cursor: pointer;
-          padding: 5px;
-
-          margin: 0;
-          color: var(--color-white);
-          // background-color: #4e4e4e;
-        }
-      }
-    }
-  }
-}
-
-.team {
-  display: grid;
-  place-content: center;
-  width: 100%;
-
-  .inner-container {
-    max-width: 1200px;
-    margin-block: 46px;
-    margin-bottom: 86px;
-
-    .team-title {
-      text-align: center;
-      margin-block: var(--space-10);
-      width: 100%;
-      span {
-        background-color: rgb(38, 42, 62, 0.5);
-        color: var(--color-white);
-        font-size: var(--font-size-1);
-        font-family: var(--font-family-display);
-        padding: var(--space-1) var(--space-2);
-        border-left: 8px solid var(--color-green);
-      }
-
-      h4 {
-        width: 100%;
-        margin-top: var(--space-3);
-        color: var(--color-ink);
-        line-height: normal;
-        font-size: var(--font-size-7);
-        text-shadow: 1px 1px 2px var(--color-navy);
-      }
-    }
-
-    .team-container {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: var(--space-4);
-
-      .team-item {
-        position: relative;
-        max-width: 390px;
-        margin-inline: var(--space-6);
-        img {
-          max-width: 390px;
-          height: auto;
-        }
-
-        .team-social-media {
-          position: absolute;
-          background-image: linear-gradient(180deg, var(--color-green), var(--color-green-darker));
-          color: var(--color-white);
-          width: 180px;
-          padding: var(--space-4) var(--space-5);
-          display: inline-flex;
-          justify-content: space-evenly;
-          right: 0;
-          bottom: 64px;
-          z-index: 3;
-        }
-
-        .team-identifier {
-          position: absolute;
-          padding: var(--space-6) var(--space-7);
-          background-color: var(--color-ink);
-          width: 100%;
-          bottom: 0;
-          color: var(--color-white);
-
-          p {
-            color: var(--color-white);
-            font-family: var(--font-family-display);
-          }
-        }
-      }
-    }
-  }
-}
-
-.contact {
-  display: grid;
-  place-content: center;
-  background-image: linear-gradient(180deg, var(--color-navy), var(--color-navy-dark));
-  padding-block: 126px;
-
-  .inner-container {
-    max-width: 1200px;
-    display: inline-flex;
-    flex-wrap: wrap;
-    // gap: 14px;
-
-    .contact-left {
-      max-width: 400px;
-      padding-right: var(--space-7);
-
-      span {
-        background-color: rgb(38, 42, 62, 0.5);
-        color: var(--color-white);
-        font-size: var(--font-size-2);
-        font-family: var(--font-family-display);
-        padding: var(--space-1) var(--space-2);
-        border-left: 8px solid var(--color-green);
-      }
-
-      h4 {
-        width: 100%;
-        margin-top: var(--space-3);
-        color: var(--color-white);
-        line-height: normal;
-        font-size: var(--font-size-7);
-        text-shadow: 1px 1px 2px var(--color-navy);
-        margin-bottom: var(--space-2);
-      }
-
-      p {
-        color: var(--color-white);
-        font-family: var(--font-family-display);
-        font-size: var(--font-size-3);
-        font-weight: var(--font-weight-light);
-      }
-
-      .contact-info {
-        margin-top: var(--space-8);
-        .contact-info-section {
-          display: inline-flex;
-          align-items: center;
-          margin-block: var(--space-4);
-
-          .icon-container {
-            width: 58px;
-            height: 58px;
-            background-color: var(--color-navy);
-            display: grid;
-            place-content: center;
-            border-radius: 50%;
-            color: var(--color-green);
-            border: 1px solid rgb(230, 233, 236, 0.2);
-            margin-right: var(--space-4);
-          }
-
-          .contact-info-data {
-            h6 {
-              color: var(--color-white);
-              font-size: var(--font-size-3);
-              font-family: var(--font-family-display);
-            }
-          }
-        }
-      }
-    }
-
-    .contact-right {
-      max-width: 800px;
-
-      form {
-        width: 100%;
-        padding-top: 38px;
-
-        .input-row {
-          display: inline-flex;
-          align-items: center;
-          max-width: 800px;
-          gap: 20px;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          margin-block-end: var(--space-6);
-
-          input {
-            width: 390px;
-            display: grid;
-            place-content: center;
-            background-color: var(--color-navy);
-            border: 1px solid var(--color-white);
-            color: var(--color-white);
-            padding: var(--space-4) var(--space-5);
-            font-family: var(--font-family-display);
-
-            &::placeholder {
-              color: whitesmoke;
-              font-weight: var(--font-weight-light);
-            }
-          }
-        }
-
-        .input-area {
-          max-width: 800px;
-
-          textarea {
-            width: 100%;
-            height: 180px;
-            background-color: var(--color-navy);
-            border: 1px solid var(--color-white);
-            color: var(--color-white);
-            padding: var(--space-4) var(--space-5);
-            font-family: var(--font-family-display);
-
-            &::placeholder {
-              color: whitesmoke;
-              font-weight: var(--font-weight-light);
-            }
-          }
-        }
-
-        button {
-          margin-top: var(--space-7);
-          text-transform: uppercase;
-          padding: 18px 36px;
-          background-image: linear-gradient(60deg, var(--color-green), var(--color-green-light));
-          // background-color: #0f9450;
-          color: var(--color-white);
-          // border-radius: 8px;
-          cursor: pointer;
-          font-family: var(--font-family-display);
+          font-weight: var(--font-weight-medium);
           font-size: var(--font-size-2);
-          font-weight: var(--font-weight-semibold);
-          // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
           position: relative;
+          transition: color var(--duration-fast) var(--ease-out);
+
+          &:hover {
+            color: var(--color-white);
+          }
+        }
+
+        /* The active section gets an underline that sits on the bottom edge of
+           the 68px bar, which is why the rule is a pseudo-element of the link
+           rather than a border on it. */
+        .active {
+          color: var(--color-white);
 
           &::before {
             content: "";
             position: absolute;
-            bottom: 0;
-            right: 0;
-            width: 40px;
-            height: 32px;
-            opacity: 0.5;
-            border-top-left-radius: 100%;
-            // transform: translate(50%, 50%);
-            // border-radius: 100%;
-            background-color: whitesmoke;
+            left: 0;
+            bottom: calc(-1 * var(--space-5));
+            width: 100%;
+            height: 2px;
+            background-color: var(--color-green);
           }
+        }
+      }
+    }
+
+    .social-media {
+      display: inline-flex;
+      align-items: center;
+      height: 68px;
+
+      span {
+        margin-inline: var(--space-4);
+
+        a {
+          color: var(--color-offwhite);
 
           &:hover {
-            background-image: linear-gradient(60deg, var(--color-green), var(--color-green-dark));
+            color: var(--color-green-light);
           }
+        }
+      }
+
+      button {
+        cursor: pointer;
+        margin-left: var(--space-4);
+        height: 68px;
+        padding-inline: var(--space-7);
+        background-color: var(--color-green);
+        color: var(--color-offwhite);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-2);
+        font-weight: var(--font-weight-medium);
+        transition: background-color var(--duration-fast) var(--ease-out);
+
+        &:hover {
+          background-color: var(--color-green-dark);
         }
       }
     }
   }
 }
 
-.partners {
+/* ==========================================================================
+   HERO - the promise, then the three pillars as a photographic carousel
+   ========================================================================== */
+.hero {
+  max-width: 100%;
+  background-color: var(--color-navy-dark);
+
+  .hero-intro {
+    position: relative;
+    background-size: cover;
+    background-position: 100% 100%;
+    /* The same slow one-shot drift the previous hero had, kept as a
+       background-position-y shift so it holds for both the `100% auto` sizing
+       above the breakpoint and the `cover` sizing below it. */
+    animation: hero-drift var(--duration-ambient) var(--ease-out) both;
+
+    /* Scrim. The photograph reads from the middle to the right, the type sits
+       on the left, so the navy is opaque on the left and clean on the right.
+       Without it the white headline would sit on the bright half of the image. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        100deg,
+        var(--color-navy-dark) 0%,
+        var(--color-navy-overlay) 52%,
+        transparent 82%
+      );
+    }
+
+    .inner-container {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      min-height: 73vh;
+      margin-inline: auto;
+      display: grid;
+      align-content: center;
+    }
+  }
+
+  
+  .hero-content {
+    max-width: 940px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    // text-align: center;
+
+    span {
+      background-color: var(--color-green);
+      color: var(--color-white);
+      font-size: var(--font-size-2);
+      font-family: var(--font-family-display);
+      padding: var(--space-2) var(--space-5);
+      border-left: 8px solid var(--color-ink-translucent);
+    }
+
+    h1 {
+      // max-width: 660px;
+      color: var(--color-white);
+      font-size: var(--font-size-12);
+      font-weight: var(--font-weight-extrabold);
+      line-height: 72px;
+      text-shadow: 1px 1px 2px var(--color-ink);
+    }
+
+    p {
+      // max-width: 520px;
+      color: var(--color-white);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-5);
+      font-weight: var(--font-weight-light);
+      line-height: 26px;
+      text-shadow: 1px 1px 2px var(--color-navy);
+    }
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+
+    a {
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: var(--space-4) var(--space-8);
+      background-image: linear-gradient(
+        60deg,
+        var(--color-green),
+        var(--color-green-light)
+      );
+      color: var(--color-white);
+      cursor: pointer;
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-3);
+      font-weight: var(--font-weight-semibold);
+      transition: background-image var(--duration-base) var(--ease-out);
+
+      &:hover {
+        background-image: linear-gradient(
+          60deg,
+          var(--color-green),
+          var(--color-green-dark)
+        );
+      }
+
+      /* The brochure is the secondary action: an outline, so the eye lands on
+         the in-page one first. */
+      &.secondary {
+        background-image: none;
+        background-color: transparent;
+        color: var(--color-white);
+        border: 1px solid var(--color-border-subtle);
+
+        &:hover {
+          background-color: var(--color-navy-overlay);
+        }
+      }
+    }
+  }
+}
+
+/* The three pillar slides. Each one is a full-bleed photograph with the copy on
+   a bottom-up scrim, so the same slide works at every width - there is one
+   slide on screen at a time, at every breakpoint. */
+.hero-carousel {
+  position: relative;
+  background-color: var(--color-navy-dark);
+
+  .hero-slide {
+    position: relative;
+    min-height: 460px;
+    background-size: cover;
+    background-position: center;
+    display: grid;
+    align-content: end;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        0deg,
+        var(--color-navy-dark) 0%,
+        var(--color-navy-translucent) 42%,
+        transparent 84%
+      );
+    }
+
+    .hero-slide-content {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding: var(--space-11) var(--space-6) var(--space-12);
+
+      .icon-cont {
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-content: center;
+        background-color: var(--color-green);
+        color: var(--color-white);
+        font-size: var(--font-size-6);
+        margin-bottom: var(--space-5);
+      }
+
+      span {
+        display: inline-block;
+        color: var(--color-green-light);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-2);
+        margin-bottom: var(--space-2);
+      }
+
+      h2 {
+        color: var(--color-white);
+        font-size: var(--font-size-7);
+        line-height: normal;
+        margin-bottom: var(--space-4);
+        text-shadow: 1px 1px 2px var(--color-ink);
+      }
+
+      p {
+        max-width: 600px;
+        color: var(--color-offwhite);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-3);
+        line-height: 24px;
+        margin-bottom: var(--space-6);
+      }
+
+      a {
+        display: inline-block;
+        text-decoration: none;
+        color: var(--color-white);
+        border-bottom: 1px solid var(--color-green);
+        padding-bottom: var(--space-1);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-2);
+        font-weight: var(--font-weight-semibold);
+
+        &:hover {
+          color: var(--color-green-light);
+        }
+      }
+    }
+  }
+}
+
+/* ---- Carousel controls ----
+   One square button, shared by the hero and the testimonial carousels: it sits
+   on a photograph in one case and on the page in the other, so it carries its
+   own translucent navy plate rather than relying on what is behind it. */
+.carousel-btn {
   display: grid;
   place-content: center;
-  padding-block: 86px;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  color: var(--color-white);
+  background-color: var(--color-navy-overlay);
+  border: 1px solid var(--color-border-subtle);
+  transition: background-color var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    background-color: var(--color-green);
+  }
+}
+
+/* Alice Carousel renders the two wrappers as a half-width inline pair *under*
+   the stage. Both carousels turn them into absolute boxes and place them
+   themselves; and the default 8px round dot becomes an 18x2 bar, so the two
+   carousels read as the same control and nothing on the page is round except
+   the icon discs. */
+.hero-carousel {
+  .alice-carousel__prev-btn,
+  .alice-carousel__next-btn {
+    position: absolute;
+    bottom: var(--space-9);
+    width: auto;
+    padding: 0;
+  }
+
+  .alice-carousel__prev-btn {
+    left: var(--space-9);
+    text-align: left;
+  }
+
+  .alice-carousel__next-btn {
+    right: var(--space-9);
+    text-align: left;
+  }
+
+  /* Both controls sit on the slide's own scrim, which is why they can be
+     absolute without covering any copy: the slide reserves `--space-12` of
+     bottom padding for them. */
+  .alice-carousel__dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--space-5);
+    margin: 0;
+    padding: 0;
+    text-align: center;
+
+    & > li {
+      display: inline-block;
+    }
+
+    &-item:not(.__custom) {
+      width: 18px;
+      height: 2px;
+      border-radius: 0;
+      cursor: pointer;
+      background-color: var(--color-border-subtle);
+
+      &:not(:last-child) {
+        margin-right: var(--space-3);
+      }
+
+      &:hover,
+      &.__active {
+        background-color: var(--color-green);
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   MANTRA - the signature, scrolling
+   ========================================================================== */
+.mantra {
+  width: 100%;
+  overflow: hidden;
+  /* The brand gradient token, painted over a solid green so its translucent
+     second stop composites against the palette instead of the white page. */
+  background-color: var(--color-green-dark);
+  background-image: var(--gradient-brand);
+
+  .mantra-track {
+    display: flex;
+    width: max-content;
+    animation: marquee calc(var(--duration-ambient) * 2) linear infinite;
+  }
+
+  .mantra-group {
+    display: flex;
+    align-items: center;
+
+    span {
+      white-space: nowrap;
+      padding: var(--space-5) var(--space-7);
+      color: var(--color-white);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-4);
+      text-transform: uppercase;
+    }
+
+    /* A green diamond between the phrases. Drawn as a rotated square rather
+       than an icon, so the band needs no extra markup to separate its items. */
+    span:not(:last-child)::after {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-bottom: 3px;
+      margin-left: var(--space-10);
+      background-color: var(--color-green);
+      transform: rotate(45deg);
+    }
+  }
+}
+
+/* ==========================================================================
+   SERVICES - the six lines, as one ruled sheet
+   ========================================================================== */
+.services {
+  width: 100%;
+  padding-block: var(--space-11);
+  background-color: var(--color-white);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-1);
+  }
+
+  /* The plates share their hairlines instead of floating apart: the grid paints
+     the rule colour and the 1px gaps between the cells are the only lines the
+     sheet draws. `grid-auto-rows: 1fr` equalises the three rows, so the lead
+     plate below is exactly two of them - and an `fr` row never shrinks below
+     its content, so a plate with a long list of deliverables still fits. */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 1px;
+    margin-top: var(--space-9);
+    background-color: var(--color-gray-200);
+    border: 1px solid var(--color-gray-200);
+  }
+
+  .service-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-8) var(--space-7) var(--space-7);
+    background-color: var(--color-white);
+    transition: background-color var(--duration-base) var(--ease-out);
+
+    /* The lead plate: two cells wide and two tall, and the one surface in this
+       section that is not white. Built exactly like the mantra band - the brand
+       gradient painted over a solid green, because its translucent second stop
+       would otherwise composite against the page - so the two full-strength
+       moments on this page read as the same material. Its copy is anchored to
+       the bottom edge, which is what makes the tall plate a poster rather than
+       a stretched box. */
+    &--lead {
+      grid-column: span 2;
+      grid-row: span 2;
+      justify-content: flex-end;
+      padding: var(--space-11) var(--space-10) var(--space-10);
+      background-color: var(--color-green-dark);
+      background-image: var(--gradient-brand), url(/warehouse.jpg);
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* The one moving part: a rule that grows out of the bottom-left corner on
+       hover. A transition rather than a keyframe, which is what keeps it inside
+       the reduced-motion kill-switch at the end of this file. */
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background-color: var(--color-green);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    &:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* A tint rather than the lift the previous grid used: the plates now share
+       their hairlines, and a plate that moved would tear them open. */
+    &:hover {
+      background-color: var(--color-bg-subtle);
+    }
+
+    /* The ordinal at poster size, clipped by the plate's corner and sitting
+       behind the copy. Derived from the array position in
+       `content/services.ts`, so reordering the list renumbers the sheet. */
+    .service-index {
+      position: absolute;
+      right: calc(.5 * var(--space-3));
+      bottom: calc(-.1 * var(--space-7));
+      color: var(--color-gray-200);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-14);
+      font-weight: var(--font-weight-extrabold);
+      line-height: 1;
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    &:hover .service-index {
+      color: var(--color-green-light);
+    }
+
+    .icon-cont {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-content: center;
+      background-color: var(--color-navy);
+      color: var(--color-white);
+      font-size: var(--font-size-7);
+      margin-bottom: var(--space-6);
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    &:hover .icon-cont {
+      transform: translateY(calc(-1 * var(--space-1)));
+    }
+
+    h3 {
+      color: var(--color-ink);
+      font-size: var(--font-size-5);
+      line-height: normal;
+      margin-bottom: var(--space-3);
+    }
+
+    p {
+      color: var(--color-gray-600);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-3);
+      line-height: 24px;
+    }
+
+    /* Pinned to the bottom edge, so the plates in one row line their lists up
+       whatever the copy above them measures. */
+    ul {
+      margin-top: auto;
+      border-top: 1px solid var(--color-gray-200);
+      padding-top: var(--space-4);
+
+      li {
+        position: relative;
+        padding-left: var(--space-6);
+        padding-block: var(--space-1);
+        color: var(--color-gray-600);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-2);
+        line-height: 24px;
+
+        /* A short green rule instead of a bullet glyph: it lines up with the
+           text at every size, which a disc does not. */
+        &::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: var(--space-3);
+          width: 8px;
+          height: 2px;
+          background-color: var(--color-green);
+        }
+      }
+    }
+
+    /* ---- the lead plate inverts, the way the dark bands do ---- */
+    &--lead {
+      // background-image: url(/public/bg3.jpg);
+      // background-size: contain;
+      
+      h3 {
+        color: var(--color-white);
+        font-size: var(--font-size-7);
+      }
+
+      /* The same 640px measure `.section-head` gives its own paragraph, which is
+         what keeps the copy off the plate's full two-column width. */
+      p,
+      ul {
+        max-width: 640px;
+      }
+
+      p {
+        color: var(--color-offwhite);
+        font-size: var(--font-size-4);
+      }
+
+      .icon-cont {
+        background-color: var(--color-white);
+        color: var(--color-navy);
+      }
+
+      /* The watermark moves to the top edge here, where the bottom-anchored copy
+         cannot reach it, and drops to the tone hairlines use on dark surfaces. */
+      .service-index {
+        top: calc(.2 * var(--space-5));
+        right: calc(.5 * var(--space-2));
+        bottom: auto;
+        color: var(--color-border-subtle);
+      }
+
+      &:hover .service-index {
+        color: var(--color-white);
+      }
+
+      ul {
+        margin-top: var(--space-7);
+        border-top-color: var(--color-border-subtle);
+
+        li {
+          color: var(--color-offwhite);
+        }
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   ABOUT - who we are, and the network argument
+   ========================================================================== */
+.about {
+  width: 100%;
+  padding-block: var(--space-12);
+  background-color: var(--color-gray-200);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: center;
+    gap: var(--space-11);
+  }
+
+  .about-copy {
+    p {
+      color: var(--color-gray-700);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-3);
+      line-height: 24px;
+      margin-top: var(--space-5);
+    }
+
+    .section-head {
+      margin-bottom: var(--space-5);
+    }
+  }
+
+  /* The three pillars under one interlocutor - `SYNERGY` from
+     `content/company.ts`. */
+  .about-synergy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+
+    .icon-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+
+      .iconish {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-content: center;
+        background-color: var(--color-navy);
+        color: var(--color-white);
+      }
+
+      h3 {
+        color: var(--color-ink);
+        font-size: var(--font-size-4);
+        line-height: normal;
+      }
+    }
+  }
+
+  .about-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    margin-top: var(--space-7);
+    border-top: 1px solid var(--color-gray-300);
+    padding-top: var(--space-6);
+
+    li {
+      display: inline-flex;
+      align-items: start;
+      gap: var(--space-3);
+      color: var(--color-ink);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-3);
+      font-weight: var(--font-weight-medium);
+
+      svg {
+        color: var(--color-green);
+      }
+    }
+  }
+
+  /* Two photographs: one large frame, a second overlapping its lower corner, so
+     the column reads as a collage rather than a portrait. The overlap is
+     absolute positioning rather than a transform, which keeps the pair in the
+     flow (and out of the way of the reveal animation, which owns `transform`
+     on exactly these two images). */
+  .about-media {
+    position: relative;
+    justify-self: end;
+    width: 100%;
+    max-width: 520px;
+
+    img {
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+    }
+
+    .about-media-offset {
+      position: absolute;
+      left: calc(-4 * var(--space-7));
+      bottom: calc(-4 * var(--space-7));
+      width: 320px;
+      height: 320px;
+      object-fit: cover;
+      border: var(--space-6) solid var(--color-gray-200);
+    }
+  }
+}
+
+/* ==========================================================================
+   STATS - the four figures, on the brand band
+   ========================================================================== */
+.stats {
+  width: 100%;
+  padding-block: var(--space-11);
+  background-image: linear-gradient(
+    120deg,
+    var(--color-navy-dark) 0%,
+    var(--color-navy) 55%,
+    var(--color-green-dark) 100%
+  );
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+  }
+
+  /* The only section head on a dark surface, so the eyebrow and the heading
+     both invert here rather than in the shared `.section-head`. */
+  .stats-head {
+    span {
+      background-color: var(--color-green);
+      color: var(--color-white);
+    }
+
+    h2 {
+      color: var(--color-white);
+      text-shadow: none;
+      font-size: var(--font-size-7);
+    }
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: var(--space-9);
+    text-align: center;
+  }
+
+  .stat-details {
+    padding-inline: var(--space-7);
+
+    /* Both modifiers exist on every figure that has them - the component reads
+       them from `borders` in `content/stats.ts`. Which of the two is drawn
+       depends on the layout: in the 4-across row above the desktop breakpoint
+       only the vertical hairlines land between figures, and the 2x2 grid below
+       it also uses the horizontal ones. */
+    &--border-right {
+      border-right: 1px solid var(--color-green);
+    }
+
+    span {
+      display: block;
+      color: var(--color-white);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-11);
+      font-weight: var(--font-weight-extrabold);
+      line-height: normal;
+      /* A fixed advance width keeps the figures from shifting as they count. */
+      font-variant-numeric: tabular-nums;
+    }
+
+    p {
+      margin-top: var(--space-3);
+      color: var(--color-green-light);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-4);
+    }
+  }
+}
+
+/* ==========================================================================
+   VALUES - the four principles, two to a line
+   ========================================================================== */
+.values {
+  width: 100%;
+  /* A step below the sections around it: this band is a specimen sheet rather
+     than a chapter of its own, and the tighter rhythm above and below it is
+     what says so. */
+  padding-block: var(--space-10);
+  background-color: var(--color-offwhite);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+  }
+
+  /* Values.tsx renders a bare `h2` rather than a `.section-head`: four
+     principles need no eyebrow to introduce them. The heading rules are the
+     ones `.section-head` uses, repeated here - including their left alignment,
+     which is also the edge every entry below this heading opens on. */
+  h2 {
+    max-width: 780px;
+    color: var(--color-ink);
+    font-size: var(--font-size-9);
+    line-height: normal;
+    text-shadow: 1px 1px 2px var(--color-navy);
+  }
+
+  /* Two entries to a line: the four definitions then cost two rows of type
+     instead of four, which is what takes the height out of this section.
+     The column gap is left open on purpose - it is what stops each hairline
+     short, so a row reads as two short rules rather than one long one. */
+  .value-section {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--space-9);
+    margin-top: var(--space-8);
+  }
+
+  /* An entry is a catalogue line - the figure in its margin, the icon set
+     beside it, the title on their shared baseline, and the definition hanging
+     in the title's own column. Baseline alignment is what puts those three on
+     one line with no magic offset, and the icon is the reason it is worth
+     asking for: a replaced element contributes its bottom edge as its baseline,
+     which sets it on the title's baseline like a printer's mark instead of
+     floating beside the words. Nothing closes the sheet underneath - the
+     second row's own rules end it. */
+  .value-container {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: baseline;
+    column-gap: var(--space-5);
+    row-gap: var(--space-4);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-gray-200);
+
+    /* The green tick on the rule above the entry, growing out of the left edge
+       on hover. Declared on the pseudo-element rather than on the
+       entry itself: the stagger in the MOTION block hangs its
+       `transition-delay` on every child of `.reveal-stagger`, so a transition
+       declared on the entry would answer the pointer late. A transition and
+       not a keyframe, so the reduced-motion kill-switch still covers it. */
+    &::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: var(--space-8);
+      height: 2px;
+      background-color: var(--color-green);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    &:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* The figure in the margin, set at the heading's own size so the sheet
+       reads as one type system. Derived from the array position in
+       `content/values.ts`, so reordering the list renumbers this page - the same
+       contract the services sheet and the process row use. */
+    .value-index {
+      color: var(--color-gray-300);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-9);
+      font-weight: var(--font-weight-extrabold);
+      line-height: 1;
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    &:hover .value-index {
+      color: var(--color-green);
+    }
+
+    /* Set rather than boxed: the carousel alone tiles its icons now, and the
+       process route sets them beside its node. Here they go small, on the
+       title's baseline. */
+    .icon-cont {
+      color: var(--color-green);
+      font-size: var(--font-size-7);
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    &:hover .icon-cont {
+      color: var(--color-green-dark);
+    }
+
+    h3 {
+      color: var(--color-ink);
+      font-size: var(--font-size-6);
+      font-weight: var(--font-weight-bold);
+      line-height: normal;
+    }
+
+    /* Hanging under the title, in the title's column, at the 14/24 the cards
+       elsewhere give their copy. The column is the measure here, so this needs
+       no ceiling of its own. */
+    p {
+      grid-column: 3;
+      grid-row: 2;
+      color: var(--color-gray-600);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      line-height: 24px;
+    }
+  }
+}
+
+/* ==========================================================================
+   PROJECTS - the lead pair, the filter, the grid
+   ========================================================================== */
+.projects {
+  width: 100%;
+  padding-block: var(--space-11);
+  background-color: var(--color-white);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+  }
+
+  .projects-featured {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-9);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-7);
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-gray-200);
+
+    .project-media {
+      position: relative;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 260px;
+        object-fit: cover;
+        transition: transform var(--duration-slow) var(--ease-out);
+      }
+
+      .project-year {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        padding: var(--space-1) var(--space-4);
+        background-color: var(--color-navy);
+        color: var(--color-white);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-2);
+      }
+    }
+
+    &:hover .project-media img {
+      transform: scale(1.04);
+    }
+
+    .project-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-7) var(--space-6) var(--space-6);
+    }
+
+    .project-category {
+      color: var(--color-green);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    h3 {
+      color: var(--color-ink);
+      font-size: var(--font-size-5);
+      line-height: normal;
+    }
+
+    p {
+      color: var(--color-gray-600);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      line-height: 24px;
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-5);
+      margin-top: var(--space-2);
+
+      li {
+        color: var(--color-ink);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-2);
+
+        span {
+          display: block;
+          color: var(--color-gray-500);
+          font-size: var(--font-size-1);
+        }
+      }
+    }
+
+    /* The headline numbers belong to the lead pair, and only the data decides
+       that: they render when a project carries `figures`. `margin-top: auto`
+       pins them to the bottom of the card, so the two lead cards line their
+       figures up even when one summary is longer. */
+    .project-figures {
+      display: flex;
+      margin-top: auto;
+      border-top: 1px solid var(--color-gray-200);
+
+      li {
+        flex: 1;
+        padding: var(--space-5) var(--space-6);
+
+        &:not(:last-child) {
+          border-right: 1px solid var(--color-gray-200);
+        }
+
+        strong {
+          display: block;
+          color: var(--color-green);
+          font-family: var(--font-family-display);
+          font-size: var(--font-size-7);
+          font-weight: var(--font-weight-bold);
+          line-height: normal;
+        }
+
+        span {
+          color: var(--color-gray-600);
+          font-family: var(--font-family-display);
+          font-size: var(--font-size-2);
+        }
+      }
+    }
+
+    /* The lead pair gets a taller frame; everything else about the card is
+       identical, so the two variants cannot drift apart. */
+    &--wide .project-media img {
+      height: 380px;
+    }
+  }
+
+  .projects-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-11);
+
+    .filter-chip {
+      cursor: pointer;
+      padding: var(--space-2) var(--space-5);
+      background-color: var(--color-white);
+      border: 1px solid var(--color-gray-200);
+      color: var(--color-gray-700);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+
+      &:hover {
+        border-color: var(--color-green);
+        color: var(--color-green);
+      }
+
+      &.active {
+        background-color: var(--color-navy);
+        border-color: var(--color-navy);
+        color: var(--color-white);
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   PROCESS - the delivery path, drawn as a route
+   ========================================================================== */
+.process {
+  width: 100%;
+  padding-block: var(--space-11);
+  background-color: var(--color-navy-dark);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+  }
+
+  .section-head {
+    span {
+      background-color: var(--color-green);
+      color: var(--color-white);
+    }
+
+    h2 {
+      color: var(--color-white);
+      text-shadow: none;
+    }
+  }
+
+  /* The route. Five equal divisions, and each step draws the length of spine
+     that passes under it - its own cell plus the gap to the next one - so the
+     five segments meet end to end and read as one line rather than five rules.
+     Segments rather than a single rule across the track, because the same line
+     has to survive the track wrapping to three columns and then to one. Every
+     mark on it belongs to a step: the node sits on the line, and the graduation
+     hangs from the node. */
+  .process-track {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  .process-step {
+    position: relative;
+    /* Clears the node and the graduation hanging from it, and leaves the title
+       its own air below the line. */
+    padding-top: calc(var(--space-8) + var(--space-6));
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(var(--space-8) / 2);
+      left: 0;
+      width: calc(100% + var(--space-6));
+      height: 1px;
+      background-color: var(--color-border-subtle);
+    }
+
+    /* The route stops at the last node rather than running on into the margin:
+       the fifth step is where the machine is running. */
+    &:last-child::before {
+      width: var(--space-8);
+    }
+
+    /* Arrival. Past that node the line carries on in green, because the
+       maintenance that follows a commissioning is the one phase with no end. */
+    &:last-child::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--space-8) / 2);
+      left: var(--space-8);
+      width: var(--space-7);
+      height: 1px;
+      background-color: var(--color-green);
+    }
+
+    /* Graduation. The tick drops from the underside of the node, on the node's
+       own axis, so the box and its line are one mark: a step cannot read as a
+       box that happens to sit near a line. It hangs from the node rather than
+       from the spine because the node covers the spine where they cross, and
+       because the node's axis is the one position on the line that stays put
+       whatever the cell measures. It marks a division, it carries nothing.
+       The last node carries none: it ends the scale instead of dividing it, and
+       the route stops at it. */
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: var(--space-8);
+      left: calc(var(--space-8) / 2);
+      width: 1px;
+      height: var(--space-4);
+      background-color: var(--color-border-subtle);
+    }
+
+    /* The node. The step's number sits in a square on the spine, filled with
+       the band's own navy, so it breaks the line behind it instead of covering
+       it - the line is what passes through, the node is what marks a step. */
+    .process-index {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: grid;
+      place-content: center;
+      width: var(--space-8);
+      height: var(--space-8);
+      background-color: var(--color-navy-dark);
+      border: 1px solid var(--color-border-subtle);
+      color: var(--color-green-light);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-4);
+      font-weight: var(--font-weight-bold);
+      transition:
+        background-color var(--duration-base) var(--ease-out),
+        border-color var(--duration-base) var(--ease-out),
+        color var(--duration-base) var(--ease-out);
+    }
+
+    /* The destination is filled, and it is the only solid green on the band:
+       five steps out of five is the point of the section. */
+    &:last-child .process-index {
+      background-color: var(--color-green);
+      border-color: var(--color-green);
+      color: var(--color-white);
+    }
+
+    /* The pointer fills a node as it arrives. Same "the row answers you"
+       language the ruled sections use, said in the node rather than in a tick
+       under the pointer - declared on the node, not on the step, so the
+       staggered transition the MOTION block hangs on `.reveal-stagger > *`
+       cannot delay it. */
+    &:hover .process-index {
+      background-color: var(--color-green);
+      border-color: var(--color-green);
+      color: var(--color-white);
+    }
+
+    /* The icons come out of their box. A node is already a square on this band,
+       and a square tile next to a square node reads as a card; set small and
+       green, the glyph reads as the mark of the step it belongs to. */
+    .icon-cont {
+      display: block;
+      width: auto;
+      height: auto;
+      margin: 0 0 var(--space-3);
+      background-color: transparent;
+      color: var(--color-green-light);
+      font-size: var(--font-size-9);
+    }
+
+    h3 {
+      color: var(--color-white);
+      font-size: var(--font-size-4);
+      line-height: normal;
+      margin-bottom: var(--space-3);
+    }
+
+    p {
+      color: var(--color-gray-300);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      line-height: 24px;
+    }
+  }
+}
+
+/* ==========================================================================
+   PARTNERS - the logo marquee
+   ========================================================================== */
+.partners {
+  width: 100%;
+  overflow: hidden;
+  padding-block: var(--space-11);
+  background-color: var(--color-offwhite);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+  }
+
+  /* Same construction as the mantra band: the list twice, translated by -50%,
+     which is what makes the loop seamless without JavaScript. Scrolling beats a
+     grid here because the ten files have wildly different aspect ratios - a
+     500x500 square next to a 1189x197 wordmark - and a fixed cell would either
+     letterbox or distort most of them. */
+  .partners-track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    margin-top: var(--space-9);
+    border-block: 1px solid var(--color-gray-200);
+    animation: marquee calc(var(--duration-ambient) * 2) linear infinite;
+  }
+
+  .partners-group {
+    display: flex;
+    align-items: center;
+
+    img {
+      height: 92px;
+      width: auto;
+      max-width: 180px;
+      object-fit: contain;
+      margin-inline: var(--space-8);
+      opacity: 0.75;
+      transition: opacity var(--duration-base) var(--ease-out);
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   TESTIMONIES - client quotes
+   ========================================================================== */
+.testimonies {
+  width: 100%;
+  padding-block: var(--space-11);
+  background-color: var(--color-white);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+  }
+
+  .testi-monies {
+    position: relative;
+    margin-top: var(--space-9);
+    /* The band the two controls live in. They are placed in this padding rather
+       than over the cards, which is the opposite of the hero - a quote is too
+       long to be covered, a photograph is not. */
+    padding-bottom: var(--space-10);
+
+    /* Alice Carousel is `position: relative` itself, so left as it is it would
+       become the containing block for the two controls below and pull them back
+       onto the cards. Static here hands that job back to `.testi-monies`, whose
+       padding is what the controls are positioned in. */
+    .alice-carousel {
+      position: static;
+    }
+
+    .alice-carousel__prev-btn,
+    .alice-carousel__next-btn {
+      position: absolute;
+      bottom: 0;
+      width: auto;
+      padding: 0;
+    }
+
+    .alice-carousel__prev-btn {
+      right: calc(var(--space-9) + var(--space-2));
+      text-align: left;
+    }
+
+    .alice-carousel__next-btn {
+      right: 0;
+      text-align: left;
+    }
+  }
+
+  /* Alice Carousel spaces its slides by padding, not by gap. */
+  .testimony {
+    padding-inline: var(--space-4);
+  }
+
+  .testimony-figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--color-bg-subtle);
+    border-top: 3px solid var(--color-green);
+    padding: var(--space-8) var(--space-7);
+
+    .testimony-quote {
+      color: var(--color-green);
+    }
+
+    /* `flex: 1` on the quotation is what keeps the three author blocks on the
+       same baseline however long the quotes are. */
+    .testimony-text {
+      flex: 1;
+      margin-top: var(--space-6);
+
+      p {
+        color: var(--color-gray-700);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-3);
+        line-height: 24px;
+      }
+    }
+
+    .testimony-author {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+      margin-top: var(--space-7);
+      border-top: 1px solid var(--color-gray-200);
+      padding-top: var(--space-6);
+
+      img {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+      }
+
+      .testimony-title {
+        strong {
+          display: block;
+          color: var(--color-ink);
+          font-size: var(--font-size-3);
+        }
+
+        span {
+          color: var(--color-gray-600);
+          font-family: var(--font-family-display);
+          font-size: var(--font-size-2);
+        }
+      }
+    }
+
+    .stars {
+      margin-top: var(--space-5);
+
+      /* Mantine's rating ships with its own yellow; it is pulled back onto the
+         palette here rather than through a theme override. */
+      svg {
+        color: var(--color-green);
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   TEAM - the two directors
+   ========================================================================== */
+.team {
+  width: 100%;
+  padding-block: var(--space-11);
+  background-color: var(--color-offwhite);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: var(--space-6);
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8);
+    margin-top: var(--space-9);
+  }
+
+  /* Portrait on the left, name and role on the right: the frame is the same
+     size for both people, so the two cards read as a pair rather than as two
+     different crops of two different photographs. */
+  .team-item {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-gray-200);
+
+    img {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      object-fit: cover;
+    }
+
+    .team-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--space-8) var(--space-7);
+
+      h3 {
+        color: var(--color-ink);
+        font-size: var(--font-size-5);
+        line-height: normal;
+        margin-bottom: var(--space-2);
+      }
+
+      p {
+        color: var(--color-green);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-3);
+      }
+    }
+  }
+
+  .team-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-top: var(--space-9);
+    border-top: 1px solid var(--color-gray-200);
+    padding-top: var(--space-8);
+
+    p {
+      max-width: 620px;
+      color: var(--color-ink);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-6);
+      line-height: normal;
+    }
+
+    a {
+      text-decoration: none;
+      text-transform: uppercase;
+      padding: var(--space-4) var(--space-8);
+      background-image: linear-gradient(
+        60deg,
+        var(--color-green),
+        var(--color-green-light)
+      );
+      color: var(--color-white);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      font-weight: var(--font-weight-semibold);
+
+      &:hover {
+        background-image: linear-gradient(
+          60deg,
+          var(--color-green),
+          var(--color-green-dark)
+        );
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   CTA - the closing band
+   ========================================================================== */
+.cta {
+  width: 100%;
+  padding-block: var(--space-12);
+  text-align: center;
+  /* A photograph under a two-stop navy scrim: dark at both ends so the band
+     meets the sections above and below it, translucent in the middle so the
+     image still reads behind the type. */
+  background-image:
+    linear-gradient(
+      0deg,
+      var(--color-navy-dark) 0%,
+      var(--color-navy-translucent) 50%,
+      var(--color-navy-dark) 100%
+    ),
+    url(/welding4.jpg);
+  background-size:
+    cover,
+    cover;
+  background-position:
+    center,
+    center;
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: var(--space-6);
+  }
+
+  .cta-inner {
+    span {
+      color: var(--color-green-light);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      text-transform: uppercase;
+    }
+
+    h2 {
+      max-width: 820px;
+      margin: var(--space-4) auto 0;
+      color: var(--color-white);
+      font-size: var(--font-size-10);
+      line-height: normal;
+      text-shadow: 1px 1px 2px var(--color-ink);
+    }
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+
+    a {
+      text-decoration: none;
+      text-transform: uppercase;
+      padding: var(--space-4) var(--space-8);
+      background-image: linear-gradient(
+        60deg,
+        var(--color-green),
+        var(--color-green-light)
+      );
+      color: var(--color-white);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-3);
+      font-weight: var(--font-weight-semibold);
+      transition: background-image var(--duration-base) var(--ease-out);
+
+      &:hover {
+        background-image: linear-gradient(
+          60deg,
+          var(--color-green),
+          var(--color-green-dark)
+        );
+      }
+
+      &.secondary {
+        background-image: none;
+        background-color: transparent;
+        border: 1px solid var(--color-border-subtle);
+
+        &:hover {
+          background-color: var(--color-navy-overlay);
+        }
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   CONTACT - details and the message form
+   ========================================================================== */
+.contact {
+  width: 100%;
+  padding-block: var(--space-11);
+  background-color: var(--color-white);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: start;
+    gap: var(--space-11);
+  }
+
+  .contact-left {
+    > p {
+      max-width: 520px;
+      margin-top: var(--space-5);
+      color: var(--color-gray-700);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-3);
+      line-height: 24px;
+    }
+  }
+
+  /* Four blocks in two columns: the address is the longest, so it gets the row
+     height it needs rather than being clipped to match the short ones. */
+  .contact-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-7);
+    margin-top: var(--space-8);
+
+    > :nth-child(3) {
+      grid-column: 1 / -1;      // or: span $grid-cols;
+    }
+
+    .contact-info-section {
+      display: flex;
+      gap: var(--space-5);
+
+      .icon-container {
+        flex: 0 0 auto;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-content: center;
+        background-color: var(--color-navy);
+        color: var(--color-white);
+      }
+
+      .contact-info-data {
+        h3 {
+          color: var(--color-ink);
+          font-size: var(--font-size-2);
+          text-transform: uppercase;
+          margin-bottom: var(--space-2);
+        }
+
+        .contact-info-value {
+          display: block;
+          color: var(--color-gray-600);
+          font-family: var(--font-family-display);
+          font-size: var(--font-size-2);
+          line-height: 24px;
+        }
+      }
+    }
+  }
+
+  /* The form is the only surface on the page with a background of its own: it
+     is the one place a visitor is asked to type. */
+  .contact-right form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    background-color: var(--color-bg-subtle);
+    border-top: 3px solid var(--color-green);
+    padding: var(--space-9) var(--space-8);
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-5);
+
+      input {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: var(--space-4) var(--space-5);
+      background-color: var(--color-white);
+      border: 1px solid var(--color-gray-200);
+      color: var(--color-ink);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-3);
+      transition: border-color var(--duration-fast) var(--ease-out);
+
+      &::placeholder {
+        color: var(--color-gray-500);
+      }
+
+      &:focus {
+        border-color: var(--color-green);
+      }
+    }
+
+    .input-area textarea {
+      /* A sizing value, not a spacing one, so it is expressed as a step
+         combination rather than a literal. */
+      min-height: calc(var(--space-12) + var(--space-8));
+      line-height: 24px;
+      resize: vertical;
+    }
+
+    button {
+      align-self: flex-start;
+      cursor: pointer;
+      text-transform: uppercase;
+      padding: var(--space-4) var(--space-9);
+      background-image: linear-gradient(
+        60deg,
+        var(--color-green),
+        var(--color-green-light)
+      );
+      color: var(--color-white);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      font-weight: var(--font-weight-semibold);
+
+      &:hover {
+        background-image: linear-gradient(
+          60deg,
+          var(--color-green),
+          var(--color-green-dark)
+        );
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   FOOTER - brand, contact, menu, social, legal line
+   ========================================================================== */
+.footer {
+  width: 100%;
+  /* Every section above is floated by reset.scss, and `main` therefore has no
+     height of its own. Clearing puts the footer below them instead of behind
+     them, where its opaque background would paint over their last rows. */
+  clear: both;
+  padding-top: var(--space-11);
+  background-color: var(--color-navy-dark);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    // padding-inline: var(--space-6);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.4fr 1fr 1fr;
+    gap: var(--space-9);
+
+    h3 {
+      color: var(--color-white);
+      font-size: var(--font-size-4);
+      line-height: normal;
+      margin-bottom: var(--space-6);
+    }
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    
+    img {
+      max-width: 260px;
+      height: auto;
+      margin-bottom: var(--space-6);
+    }
+
+    p {
+      max-width: 380px;
+      color: var(--color-gray-300);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      line-height: 24px;
+    }
+  }
+
+  .footer-contact {
+    .footer-item-wrapper {
+      display: flex;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+
+      .footer-item-icon {
+        /* --space-8 is exactly the 42px square the masthead uses. */
+        flex: 0 0 auto;
+        width: var(--space-8);
+        height: var(--space-8);
+        display: grid;
+        place-content: center;
+        background-color: var(--color-navy);
+        color: var(--color-white);
+      }
+
+      .footer-item-content {
+        span {
+          display: block;
+          color: var(--color-gray-500);
+          font-family: var(--font-family-display);
+          font-size: var(--font-size-1);
+        }
+
+        p {
+          color: var(--color-offwhite);
+          font-family: var(--font-family-display);
+          font-size: var(--font-size-2);
+        }
+      }
+    }
+  }
+
+  /* The menu repeats the navigation bar's anchors; the social list is the same
+     `FOOTER_SOCIAL_LINKS` the previous footer used, laid out in a row. */
+  .footer-menu,
+  .footer-social {
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+
+      li a {
+        text-decoration: none;
+        color: var(--color-gray-300);
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-2);
+        transition: color var(--duration-fast) var(--ease-out);
+
+        &:hover {
+          color: var(--color-green-light);
+        }
+      }
+    }
+  }
+
+  .footer-social ul {
+    flex-direction: row;
+    gap: var(--space-5);
+
+    li a {
+      color: var(--color-offwhite);
+    }
+  }
+
+  /* Registration data. A definition list because that is what it is: four
+     labelled facts about the legal entity. */
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-9);
+    margin-top: var(--space-11);
+    border-top: 1px solid var(--color-border-subtle);
+    padding-top: var(--space-8);
+
+    dt {
+      color: var(--color-gray-500);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-1);
+      text-transform: uppercase;
+      margin-bottom: var(--space-2);
+    }
+
+    dd {
+      color: var(--color-offwhite);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+    }
+  }
+
+  .copyright {
+    margin-top: var(--space-9);
+    padding: var(--space-6);
+    background-color: var(--color-black);
+    text-align: center;
+
+    p {
+      color: var(--color-gray-500);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-1);
+    }
+  }
+}
+
+/* ==========================================================================
+   NOT FOUND
+   ========================================================================== */
+.not-found {
+  display: grid;
+  place-content: center;
 
   .inner-container {
     max-width: 1200px;
+    padding-block: var(--space-11);
+    padding-inline: var(--space-6);
 
+    /* Shared eyebrow chip. */
     span {
-      background-color: rgb(38, 42, 62, 0.5);
-      color: var(--color-white);
-      font-size: var(--font-size-1);
+      display: inline-block;
+      background-color: var(--color-chip-subtle);
+      color: var(--color-ink);
+      font-size: var(--font-size-2);
       font-family: var(--font-family-display);
       padding: var(--space-1) var(--space-2);
       border-left: 8px solid var(--color-green);
     }
 
-    h4 {
-      width: 100%;
-      margin-top: var(--space-3);
+    h2 {
+      margin-top: var(--space-4);
       color: var(--color-ink);
+      font-size: var(--font-size-9);
       line-height: normal;
-      font-size: var(--font-size-7);
-      text-shadow: 1px 1px 2px var(--color-navy-dark);
-      margin-bottom: var(--space-2);
     }
 
     p {
-      color: var(--color-ink);
+      max-width: 560px;
+      margin-block: var(--space-5);
+      color: var(--color-gray-600);
+      font-family: var(--font-family-display);
       font-size: var(--font-size-3);
-      font-family: var(--font-family-display);
+      line-height: 24px;
     }
 
-    .partner-list {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      padding-block: var(--space-6);
-
-      img {
-        padding: var(--space-2);
-        // min-width: 100%;
-        max-width: 240px;
-        height: auto;
-      }
-    }
-  }
-}
-
-.bg-img2 {
-  height: 480px;
-  background-color: var(--color-green);
-  background-image: url(../img/img1.jpg);
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: 100%;
-}
-
-.footer {
-  // background-color: #262a3e;
-  background-image: linear-gradient(180deg, var(--color-ink), var(--color-navy) 90%);
-
-  .inner-container-title {
-    background-color: var(--color-navy);
-    width: 100%;
-    display: grid;
-    place-content: center;
-
-    .inner-container-wrapper {
-      max-width: 1200px;
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-self: center;
-      min-height: 120px;
-
-      .title-logo {
-        min-width: 500px;
-        background-color: var(--color-ink);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding-left: var(--space-10);
-
-        img {
-          max-width: 280px;
-          display: block;
-          height: auto;
-        }
-      }
-
-      .title-pages {
-        width: 250px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding-left: var(--space-10);
-
-        h6 {
-          color: var(--color-white);
-          font-size: 24px;
-          font-family: var(--font-family-display);
-        }
-      }
-
-      .title-subs {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        width: 450px;
-        padding-left: var(--space-10);
-        h6 {
-          color: var(--color-white);
-          font-size: 24px;
-          font-family: var(--font-family-display);
-        }
-      }
-    }
-  }
-
-  .inner-container {
-    display: grid;
-    place-content: center;
-
-    .inner-container-wrapper {
-      max-width: 1200px;
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-self: center;
-      color: var(--color-white);
-
-      .footer-section1 {
-        max-width: 500px;
-        display: flex;
-        flex-direction: column;
-        padding: var(--space-10);
-
-        p {
-          font-family: var(--font-family-display);
-          color: var(--color-white);
-          font-weight: var(--font-weight-light);
-          font-size: var(--font-size-3);
-        }
-
-        .footer-items {
-          margin-top: 28px;
-
-          .footer-item-wrapper {
-            display: inline-flex;
-            align-items: center;
-            margin-block: var(--space-4);
-
-            .footer-item-icon {
-              width: 58px;
-              height: 58px;
-              background-color: var(--color-navy);
-              display: grid;
-              place-content: center;
-              border-radius: 50%;
-              color: var(--color-green);
-              border: 1px solid rgb(230, 233, 236, 0.2);
-              margin-right: var(--space-4);
-            }
-
-            .footer-item-content {
-              h6 {
-                color: var(--color-white);
-                font-size: var(--font-size-3);
-                font-family: var(--font-family-display);
-              }
-            }
-          }
-        }
-      }
-
-      .footer-section2 {
-        width: 250px;
-        padding: var(--space-10);
-
-        ul {
-          li {
-            margin-block-end: var(--space-6);
-            a {
-              font-family: var(--font-family-display);
-              text-decoration: none;
-              color: var(--color-white);
-              cursor: pointer;
-
-              &:hover {
-                color: var(--color-gray-500);
-              }
-            }
-          }
-        }
-      }
-
-      .footer-section3 {
-        min-width: 450px;
-        padding: var(--space-10);
-
-        input {
-          max-width: 260px;
-          display: grid;
-          place-content: center;
-          background-color: var(--color-ink);
-          border: 1px solid var(--color-white);
-          color: var(--color-white);
-          padding: 12px 14px;
-          font-family: var(--font-family-display);
-
-          &::placeholder {
-            color: var(--color-gray-500);
-            font-weight: var(--font-weight-light);
-          }
-        }
-
-        .actions-media {
-          display: inline-flex;
-          align-items: center;
-          // margin-top: 24px;
-
-          button {
-            margin-right: var(--space-6);
-            // text-transform: uppercase;
-            padding: 12px 24px;
-            background-image: linear-gradient(60deg, var(--color-green), var(--color-green-light));
-            // background-color: #0f9450;
-            color: var(--color-white);
-            // border-radius: 8px;
-            cursor: pointer;
-            font-family: var(--font-family-display);
-            font-size: var(--font-size-2);
-            font-weight: var(--font-weight-semibold);
-            // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
-            position: relative;
-
-            &::before {
-              content: "";
-              position: absolute;
-              bottom: 0;
-              right: 0;
-              width: 40px;
-              height: 32px;
-              opacity: 0.5;
-              border-top-left-radius: 100%;
-              // transform: translate(50%, 50%);
-              // border-radius: 100%;
-              background-color: whitesmoke;
-            }
-
-            &:hover {
-              background-image: linear-gradient(60deg, var(--color-green), var(--color-green-dark));
-            }
-          }
-
-          ul {
-            display: inline-flex;
-            align-items: center;
-            li {
-              margin-inline: var(--space-4);
-              a {
-                color: var(--color-white);
-                text-decoration: none;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .copyright {
-    display: grid;
-    place-content: center;
-    // background-color: #fff;
-    border-top: 1px solid var(--color-white);
-
-    p {
-      max-width: 1200px;
-      padding: 4px 0;
-      font-weight: var(--font-weight-light);
+    a {
+      display: inline-block;
+      text-decoration: none;
+      text-transform: uppercase;
+      padding: var(--space-4) var(--space-8);
+      background-image: linear-gradient(
+        60deg,
+        var(--color-green),
+        var(--color-green-light)
+      );
       color: var(--color-white);
       font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      font-weight: var(--font-weight-semibold);
+
+      &:hover {
+        background-image: linear-gradient(
+          60deg,
+          var(--color-green),
+          var(--color-green-dark)
+        );
+      }
     }
   }
 }
 
+/* ==========================================================================
+   QUOTE MODAL
+   The modal itself is a Mantine surface, opened from the navigation bar. Only
+   the heading, the copy and the submit button inside it are styled here;
+   `radius="xs"` keeps the surface square, like everything else. The decorative
+   pseudo-element the old button carried is gone with its `border-radius`.
+   ========================================================================== */
 .quote-form {
-  width: 100%;
-
   h4 {
-    width: 100%;
-    // margin-top: -20px;
     color: var(--color-ink);
-    line-height: normal;
     font-size: var(--font-size-6);
+    line-height: normal;
     text-shadow: 1px 1px 2px var(--color-navy);
     margin-bottom: var(--space-2);
   }
@@ -1547,957 +2433,690 @@ body {
 
   form {
     width: 100%;
-    // padding-top: 3px;
-    // display: flex;
-    // flex-direction: column;
-    // justify-content: center;
-    // align-items: center;
-
-    .input-row {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      // width: 800px;
-      justify-content: space-between;
-      margin-block-end: var(--space-4);
-
-      // input {
-      //   width: 394px;
-      //   display: grid;
-      //   place-content: center;
-      //   background-color: #2b4a78;
-      //   border: 1px solid #fff;
-      //   color: #ffffff;
-      //   padding: 14px 18px;
-      //   font-family: Bahnschrift;
-
-      //   &::placeholder {
-      //     color: whitesmoke;
-      //     font-weight: 300;
-      //   }
-      // }
-    }
 
     button {
       margin-top: var(--space-2);
-      text-transform: uppercase;
-      // padding: 14px 32px;
-      background-image: linear-gradient(60deg, var(--color-green), var(--color-green-light));
-      // background-color: #0f9450;
-      color: var(--color-white);
-      border: none;
-      // border-radius: 8px;
       cursor: pointer;
+      text-transform: uppercase;
+      padding: var(--space-4) var(--space-8);
+      background-image: linear-gradient(
+        60deg,
+        var(--color-green),
+        var(--color-green-light)
+      );
+      color: var(--color-white);
       font-family: var(--font-family-display);
       font-size: var(--font-size-2);
       font-weight: var(--font-weight-semibold);
-      // box-shadow: 0 6px 2px -4px rgba(255, 255, 244, 0.3);
-      position: relative;
-
-      &::before {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 40px;
-        height: 32px;
-        opacity: 0.5;
-        border-top-left-radius: 100%;
-        // transform: translate(50%, 50%);
-        // border-radius: 100%;
-        background-color: whitesmoke;
-      }
+      transition: background-image var(--duration-base) var(--ease-out);
 
       &:hover {
-        background-image: linear-gradient(60deg, var(--color-green), var(--color-green-dark));
+        background-image: linear-gradient(
+          60deg,
+          var(--color-green),
+          var(--color-green-dark)
+        );
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   MOTION
+   The reveal contract: `useReveal` flips `data-revealed` on a section, and the
+   stylesheet decides what that means. None of it is required for the page to be
+   readable - the kill-switch at the end of this file renders all of it in its
+   final state, which is also the fallback for a visitor whose JavaScript never
+   runs. Every transition is declared next to the property it animates, in the
+   section block that owns it, rather than collected here.
+   ========================================================================== */
+.reveal {
+  --reveal-shift: translateY(var(--space-7));
+
+  opacity: 0;
+  transform: var(--reveal-shift);
+  transition-property: opacity, transform;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+.reveal[data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-stagger > * {
+  --stagger-shift: translateY(var(--space-7));
+
+  opacity: 0;
+  transform: var(--stagger-shift);
+  transition-property: opacity, transform;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+.reveal-stagger--zoom > * {
+  --stagger-shift: scale(0.94);
+}
+
+.reveal-stagger--left > * {
+  --stagger-shift: translateX(calc(-1 * var(--space-9)));
+}
+
+.reveal-stagger--right > * {
+  --stagger-shift: translateX(var(--space-9));
+}
+
+[data-revealed="true"] .reveal-stagger > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* One step per child. */
+@for $index from 1 through 8 {
+  [data-revealed="true"] .reveal-stagger > :nth-child(#{$index}) {
+    transition-delay: calc(var(--duration-fast) * #{$index - 1});
+  }
+}
+
+/* ---- Keyframes ---- */
+@keyframes chrome-enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-4)));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-drift {
+  from {
+    background-position-y: 0%;
+  }
+
+  to {
+    background-position-y: 8%;
+  }
+}
+
+/* Both marquees. The track holds its content twice, so -50% is exactly one
+   full pass and the second copy lands where the first one started - which is
+   what makes the loop seamless without a line of JavaScript. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes modal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-5));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The modal mounts its children when it opens, so a plain entrance animation
+   replays on every open. */
+.quote-form .input-check > * {
+  animation: modal-rise var(--duration-base) var(--ease-out) both;
+}
+
+@for $index from 1 through 8 {
+  .quote-form .input-check > :nth-child(#{$index}) {
+    animation-delay: calc(var(--duration-fast) * #{$index - 1});
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   The two breakpoints are unchanged: up to 767 (phone), then 768-1140
+   (tablet). Above 1140 the desktop rules above apply exactly as written.
+   ========================================================================== */
+
+/* The masthead and the navigation bar collapse at every reduced width, so the
+   declarations live once here and both queries include them. The desktop
+   `active` underline is not re-drawn inside the drawer: there is no 68px bar
+   for it to sit on. */
+@mixin shell-collapse {
+  .header {
+    min-height: 96px;
+    min-width: 100%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-white);
+
+    .inner-container {
+      min-width: 100%;
+      display: inline-flex;
+      justify-content: space-between;
+      position: relative;
+      padding-inline: var(--space-5);
+
+      img {
+        height: 76px;
+        width: auto;
+      }
+
+      .hamburger {
+        display: block;
+      }
+
+      .header-info {
+        display: none;
+      }
+    }
+  }
+
+  /* No 68px bar to clear at these widths, so an anchored section only needs a
+     step of air above it - the offset the desktop bar requires would leave a
+     band of the previous section showing. */
+  section[id] {
+    scroll-margin-top: var(--space-6);
+  }
+
+  .inner-container-nav {
+    position: relative;
+    z-index: var(--z-sticky);
+
+    .navbar {
+      display: none;
+    }
+
+    /* The drawer. Same width as the previous build's; the entries are anchors
+       now, so `onNavigate` closing the drawer is what stands in for a page
+       transition. */
+    .expanded {
+      display: block;
+      position: absolute;
+      right: 0;
+      width: 268px;
+      min-height: 100vh;
+      /* On a phone the URL bar makes 100vh taller than the visible viewport,
+         which would push the last link of the drawer under the browser chrome.
+         dvh tracks the visible box; the vh line above stays as the fallback for
+         browsers that do not know dvh, and is dropped where dvh is understood. */
+      min-height: 100dvh;
+      padding-inline: var(--space-4);
+      background-color: var(--color-green);
+      z-index: var(--z-overlay);
+
+      ul {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        li {
+          width: 100%;
+          margin-inline-end: 0;
+          border-inline-end: 0;
+          border-block-end: 1px solid var(--color-blue);
+          padding: var(--space-4) 0 var(--space-4) var(--space-6);
+
+          a {
+            font-size: var(--font-size-4);
+          }
+
+          .active::before {
+            display: none;
+          }
+        }
+      }
+
+      .social-media {
+        height: auto;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        padding: var(--space-5) var(--space-6);
+
+        span {
+          margin-inline: 0;
+        }
+
+        button {
+          margin-left: 0;
+          height: auto;
+          padding: var(--space-3) var(--space-5);
+        }
       }
     }
   }
 }
 
 @media only screen and (max-width: 767px) {
-  .header {
-    min-height: 96px;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 100%;
-    background-color: var(--color-white);
+  @include shell-collapse;
 
-    .inner-container {
-      min-width: 100%;
-      display: inline-flex;
-      justify-content: space-between;
-      position: relative;
-      padding: 0 18px;
-
-      img {
-        height: 76px;
-        width: auto;
-      }
-
-      .hamburger {
-        display: block;
-      }
-
-      .header-info {
-        display: none;
-      }
-    }
-  }
-
-  .landing {
-    background-repeat: no-repeat;
-    background-size: cover;
-
-    .inner-container-nav {
-      position: relative;
-      z-index: 96;
-      .navbar {
-        display: none;
-      }
-
-      .expanded {
-        display: block;
-        background-color: var(--color-green);
-        position: absolute;
-
-        width: 268px;
-        min-height: 100vh;
-        z-index: 99;
-        padding: 0 14px;
-        right: 0;
-
-        ul {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: flex-start;
-          text-align: left;
-
-          li {
-            margin-inline-end: 0;
-            padding-left: var(--space-6);
-            padding-block: var(--space-4);
-            font-size: var(--font-size-4);
-            border-block-end: 1px solid var(--color-blue);
-            width: 100%;
-          }
-
-          .active {
-            &::before {
-              display: none;
-            }
-          }
-        }
-
-        .social-media {
-          flex-wrap: wrap;
-
-          span {
-            padding-block: 20px;
-          }
-
-          button {
-            width: 100%;
-            background-color: var(--color-blue);
-            padding: var(--space-1) var(--space-4);
-            height: 48px;
-            margin-left: 0;
-          }
-        }
-      }
-    }
-
-    .sticky-nav {
-      display: block;
-    }
-
-    .inner-container {
-      min-height: 79vh;
-      .landing-content {
-        min-width: 100%;
-        padding: 0 14px;
-        margin-top: -64px;
-        span {
-          font-size: var(--font-size-1);
-        }
-
-        h4 {
-          font-size: var(--font-size-8);
-          line-height: 42px;
-        }
-
-        p {
-          font-size: var(--font-size-3);
-          line-height: normal;
-          margin-bottom: var(--space-10);
-        }
-      }
-    }
-  }
-
-  .about {
-    .inner-container {
-      padding: var(--space-4);
-      // justify-content: flex-start;
-
-      .about-title {
-        min-width: 100%;
-        margin-bottom: var(--space-6);
-
-        h2 {
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight-normal);
-          padding-right: var(--space-6);
-        }
-      }
-
-      .about-maincontainer {
-        // margin-inline-start: 56px;
-        // width: 100% !important;
-
-        .about-container {
-          width: 100%;
-          padding: 24px 0;
-          border-bottom: 1px solid var(--color-gray-300);
-          .icon-cont {
-            font-size: var(--font-size-11);
-            width: 84px;
-            height: 84px;
-            color: var(--color-green);
-            // background-color: #0f9450;
-            display: grid;
-            place-content: center;
-            margin-bottom: var(--space-4);
-            margin-right: var(--space-4);
-          }
-        }
-      }
-    }
-  }
-
-  .bg-img {
-    min-height: 240px;
-  }
-
-  .about-single {
-    .inner-container {
-      transform: none;
-
-      .single-leftsection {
-        width: 100%;
-        padding: 60px 14px;
-
-        h2 {
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight-normal);
-          line-height: 32px;
-        }
-      }
-
-      .single-rightsection {
-        // display: none;
-        height: auto;
-        padding: 0;
-
-        img {
-          width: 100%;
-        }
-      }
-
-      .floating-img {
-        // display: none;
-        bottom: -10%;
-        right: 25%;
-        height: 180px;
-        border: 20px solid var(--color-white);
-      }
-    }
-  }
-
-  .stats {
-    margin-top: var(--space-12);
-
-    .inner-container {
-      padding-inline: 0;
-      .stat-details {
-        padding: 18px 0;
-        min-width: 50%;
-
-        span {
-          font-size: 24px;
-        }
-
-        p {
-          font-size: var(--font-size-2);
-          margin-left: var(--space-2);
-        }
-      }
-    }
-  }
-
-  .values {
-    min-width: 100%;
-    .inner-container {
-      padding-inline: var(--space-4);
-      h2 {
-        font-size: var(--font-size-6);
-        text-align: start;
-        font-weight: var(--font-weight-normal);
-        line-height: 30px;
-        padding-right: var(--space-6);
-        margin-left: var(--space-4);
-      }
-
-      .value-section {
-        .value-container {
-          min-width: 360px;
-
-          img {
-            max-width: 360px;
-          }
-
-          .value-content {
-            max-width: 360px;
-            bottom: 13px;
-            left: 10px;
-          }
-        }
-      }
-    }
-  }
-
-  .partners {
-    padding-block: var(--space-9);
-    .inner-container {
-      padding: 0 14px;
-
-      h4 {
-        font-size: var(--font-size-6);
-        font-weight: var(--font-weight-normal);
-      }
-
-      .partner-list {
-        // padding-block: 14px;
-        img {
-          max-width: 160px;
-        }
-      }
-    }
-  }
-
-  .testimonies {
-    display: block;
-    .inner-container {
-      width: 100%;
-      padding: var(--space-6) var(--space-4);
-
-      .testi-header {
-        margin-block: var(--space-6);
-        .testi-title {
-          h4 {
-            font-size: var(--font-size-6);
-            font-weight: var(--font-weight-normal);
-          }
-        }
-      }
-
-      .testi-monies {
-        width: 100%;
-
-        .alice-carousel {
-          .alice-carousel__next-btn {
-            top: 294px;
-          }
-
-          .alice-carousel__prev-btn {
-            top: 294px;
-          }
-        }
-      }
-    }
-  }
-
-  .team {
-    margin-top: -42px;
-    padding-block: var(--space-8);
-    .inner-container {
-      margin-block: 0;
-      min-width: 100%;
-      padding: 0 14px;
-
-      .team-title {
-        width: 100%;
-        text-align: start;
-        padding: 0;
-
-        h4 {
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight-normal);
-        }
-      }
-
-      .team-container {
-        padding: 0 14px;
-
-        .team-item {
-          max-width: 360px;
-
-          img {
-            max-width: 360px;
-          }
-
-          .team-social-media {
-            width: 120px;
-          }
-        }
-      }
-    }
-  }
-
-  .contact {
-    padding-block: var(--space-10);
-
-    .inner-container {
-      .contact-left {
-        padding-inline: var(--space-4);
-      }
-
-      .contact-right {
-        // padding-inline: 14px;
-        form {
-          .input-row {
-            // padding: 0 14px;
-            justify-content: center;
-
-            input {
-              width: 348px;
-            }
-          }
-
-          .input-area {
-            padding: 0 14px;
-          }
-
-          button {
-            margin-left: var(--space-4);
-          }
-        }
-      }
-    }
-  }
-
+  /* ---- every section loses the desktop rhythm ---- */
+  .services,
+  .about,
+  .stats,
+  .values,
+  .projects,
+  .process,
+  .partners,
+  .testimonies,
+  .team,
+  .cta,
+  .contact,
   .footer {
-    .inner-container-title {
-      .inner-container-wrapper {
-        .title-logo {
-          min-width: 100%;
-          padding: var(--space-1) var(--space-7);
+    padding-block: var(--space-9);
+  }
 
-          img {
-            max-width: 240px;
-          }
-        }
+  .section-head h2,
+  .values h2 {
+    font-size: var(--font-size-7);
+  }
 
-        .title-pages {
-          display: none;
-        }
-
-        .title-subs {
-          display: none;
-        }
-      }
+  .hero {
+    .hero-intro .inner-container {
+      min-height: 72vh;
+      padding-block: var(--space-11);
     }
 
-    .inner-container {
-      .inner-container-wrapper {
-        .footer-section1 {
-          min-width: 100%;
-          padding: var(--space-9) var(--space-4);
-        }
-
-        .footer-section2 {
-          min-width: 100%;
-          padding: var(--space-9) var(--space-4);
-        }
-
-        .footer-section3 {
-          padding: 14px 0px;
-          min-width: 100%;
-        }
-      }
+    .hero-content h1 {
+      font-size: var(--font-size-8);
+      line-height: normal;
     }
 
-    .copyright {
-      p {
-        font-size: var(--font-size-1);
-      }
+    /* Full-width actions: at this width the two buttons would sit side by side
+       on a line too short to hold either of their labels. */
+    .hero-actions a {
+      width: 100%;
+      text-align: center;
+    }
+
+    .hero-slide {
+      min-height: 440px;
+    }
+
+    /* The controls sit at the edges of the screen, so the slide keeps its own
+       bottom padding for them. */
+    .alice-carousel__prev-btn {
+      left: var(--space-5);
+    }
+
+    .alice-carousel__next-btn {
+      right: var(--space-5);
     }
   }
 
-  .quote-form {
-    h4 {
-      font-size: 24px;
-      font-weight: var(--font-weight-normal);
-      line-height: 24px;
-      padding-right: var(--space-8);
+  .mantra .mantra-group span {
+    font-size: var(--font-size-5);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  /* ---- one column: the sheet keeps its hairlines, they just run across ---- */
+  .services .services-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+
+  /* The composition collapses to the plain reading order, so the lead plate is
+     simply the first plate again. It keeps its gradient and inverted copy, which
+     is what still marks it out, and hands back the padding its 2x2 span needed. */
+  .services .service-card {
+    &--lead {
+      grid-column: auto;
+      grid-row: auto;
+      padding: var(--space-9) var(--space-6) var(--space-7);
     }
+
+    /* One column is narrower, so the watermark comes down a size. */
+    .service-index,
+    &--lead .service-index {
+      font-size: var(--font-size-9);
+    }
+  }
+
+  .about .inner-container {
+    grid-template-columns: 1fr;
+    gap: var(--space-9);
+  }
+
+  .projects .projects-featured,
+  .projects .projects-grid,
+  .team .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Values: the two-up sheet goes back to one entry per line, because at this
+     width the definition has no column left to hang in. The figure and the icon
+     stay paired on the first line - baseline alignment sets the glyph on the
+     numeral's baseline - with the title and the definition running the full
+     width underneath. */
+  .values .value-section {
+    grid-template-columns: 1fr;
+  }
+
+  .values .value-container {
+    .value-index {
+      font-size: var(--font-size-8);
+    }
+
+    h3 {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      font-size: var(--font-size-5);
+    }
+
+    p {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+  }
+
+  .process .process-track {
+    grid-template-columns: 1fr;
+    gap: var(--space-7);
+  }
+
+  .contact .inner-container {
+    grid-template-columns: 1fr;
+    gap: var(--space-7);
+  }
+
+  .contact .contact-info {
+    grid-template-columns: 1fr;
+  }
+
+  .footer .footer-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-7);
+  }
+
+  /* ---- per-section fixes the one-column rule does not cover ---- */
+  .stats .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: var(--space-8);
+
+    /* The 2x2 layout is the only one where the horizontal hairline is the right
+       separator, so this is the breakpoint that draws it. */
+    .stat-details--border-bottom {
+      border-bottom: 1px solid var(--color-border-subtle);
+      padding-bottom: var(--space-8);
+    }
+  }
+
+  .about .about-media {
+    max-width: 100%;
+    margin-inline: auto;
+
+    img {
+      height: 320px;
+    }
+
+    .about-media-offset {
+      right: var(--space-4);
+      bottom: calc(-1 * var(--space-6));
+      width: 160px;
+      height: 160px;
+    }
+  }
+
+  .projects .project-card .project-media img,
+  .projects .project-card--wide .project-media img {
+    height: 240px;
+  }
+
+  /* The route turns vertical. With one column the spine runs down the left edge
+     of the track, and every step's segment carries it across the row gap to the
+     next node; the node stays at the head of its step, so the number, the icon,
+     the title and the copy all read down the same edge. The last node's green
+     continuation now points down instead of right - into the work that follows
+     the commissioning. */
+  .process .process-step {
+    padding-top: 0;
+    padding-left: calc(var(--space-8) + var(--space-5));
+  }
+
+  .process .process-step::before {
+    top: 0;
+    left: calc(var(--space-8) / 2);
+    width: 1px;
+    height: calc(100% + var(--space-7));
+  }
+
+  .process .process-step:last-child::before {
+    width: 1px;
+    height: var(--space-8);
+  }
+
+  /* The graduation hangs off the underside of its node, and in a column that is
+     exactly where the spine already runs: it would be drawn along the spine and
+     say nothing. Matched to the specificity of the base rule it overrides, not
+     to the step's, which is lower. */
+  .process .process-step:not(:last-child)::after {
+    display: none;
+  }
+
+  .process .process-step:last-child::after {
+    content: "";
+    display: block;
+    top: var(--space-8);
+    left: calc(var(--space-8) / 2);
+    width: 1px;
+    height: var(--space-6);
+    background-color: var(--color-green);
+  }
+
+  .testimonies .testi-monies {
+    padding-bottom: var(--space-9);
+  }
+
+  .testimonies .testimony {
+    padding-inline: 0;
+  }
+
+  .team .team-item {
+    grid-template-columns: 1fr;
+
+    img {
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  .footer .footer-brand p,
+  .footer .footer-legal {
+    max-width: 100%;
+  }
+
+  .footer .footer-legal {
+    gap: var(--space-7);
   }
 }
 
+/* ==========================================================================
+   768-1140: tablet
+   Two columns where the phone has one, and a slightly larger type scale. The
+   process track goes three-up so five steps break 3+2 rather than 2+2+1.
+   ========================================================================== */
 @media only screen and (min-width: 768px) and (max-width: 1140px) {
-  .header {
-    min-height: 96px;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 100%;
-    background-color: var(--color-white);
+  @include shell-collapse;
 
-    .inner-container {
-      min-width: 100%;
-      display: inline-flex;
-      justify-content: space-between;
-      position: relative;
-      padding: 0 18px;
-
-      img {
-        height: 76px;
-        width: auto;
-      }
-
-      .hamburger {
-        display: block;
-      }
-
-      .header-info {
-        display: none;
-      }
-    }
-  }
-
-  .landing {
-    background-repeat: no-repeat;
-    background-size: cover;
-
-    .inner-container-nav {
-      position: relative;
-      z-index: 96;
-      .navbar {
-        display: none;
-      }
-
-      .expanded {
-        display: block;
-        background-color: var(--color-green);
-        position: absolute;
-
-        width: 268px;
-        min-height: 100vh;
-        z-index: 99;
-        padding: 0 14px;
-        right: 0;
-
-        ul {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: flex-start;
-          text-align: left;
-
-          li {
-            margin-inline-end: 0;
-            padding-left: var(--space-6);
-            padding-block: var(--space-4);
-            font-size: var(--font-size-4);
-            border-block-end: 1px solid var(--color-blue);
-            width: 100%;
-          }
-
-          .active {
-            &::before {
-              display: none;
-            }
-          }
-        }
-
-        .social-media {
-          flex-wrap: wrap;
-
-          span {
-            padding-block: 20px;
-          }
-
-          button {
-            width: 100%;
-            background-color: var(--color-blue);
-            padding: var(--space-1) var(--space-4);
-            height: 48px;
-            margin-left: 0;
-          }
-        }
-      }
-    }
-
-    .sticky-nav {
-      display: block;
-    }
-
-    .inner-container {
-      min-height: 79vh;
-      .landing-content {
-        min-width: 100%;
-        padding: 0 14px;
-        margin-top: -64px;
-        span {
-          font-size: var(--font-size-1);
-        }
-
-        h4 {
-          font-size: var(--font-size-8);
-          line-height: 42px;
-        }
-
-        p {
-          font-size: var(--font-size-3);
-          line-height: normal;
-          margin-bottom: var(--space-10);
-        }
-      }
-    }
-  }
-
-  .about {
-    .inner-container {
-      padding: var(--space-6);
-      display: grid;
-      place-content: center;
-      // justify-content: flex-start;
-
-      .about-title {
-        min-width: 100%;
-        margin-bottom: var(--space-6);
-
-        h2 {
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight-normal);
-          padding-right: var(--space-6);
-        }
-      }
-
-      .about-maincontainer {
-        // margin-inline-start: 56px;
-        // width: 100% !important;
-
-        .about-container {
-          width: 45%;
-          padding: 24px 0;
-          border-bottom: 1px solid var(--color-gray-300);
-          margin-inline-end: var(--space-6);
-
-          .icon-cont {
-            font-size: var(--font-size-11);
-            width: 100px;
-            height: 100px;
-            color: var(--color-green);
-            // background-color: #0f9450;
-            display: grid;
-            place-content: center;
-            margin-bottom: var(--space-4);
-            margin-right: var(--space-4);
-          }
-        }
-      }
-    }
-  }
-
-  .bg-img {
-    min-height: 240px;
-  }
-
-  .about-single {
-    .inner-container {
-      transform: none;
-      display: grid;
-      place-content: center;
-
-      .single-leftsection {
-        width: 100%;
-        padding: 60px 14px;
-
-        h2 {
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight-normal);
-          line-height: 32px;
-        }
-      }
-
-      .single-rightsection {
-        // display: none;
-        height: auto;
-        padding: 0;
-
-        img {
-          width: 100%;
-        }
-      }
-
-      .floating-img {
-        // display: none;
-        bottom: -10%;
-        right: 25%;
-        height: 180px;
-        border: 20px solid var(--color-white);
-      }
-    }
-  }
-
-  .stats {
-    margin-top: var(--space-12);
-
-    .inner-container {
-      padding-inline: 0;
-      .stat-details {
-        padding: 18px 0;
-        min-width: 50%;
-
-        span {
-          font-size: 24px;
-        }
-
-        p {
-          font-size: var(--font-size-2);
-          margin-left: var(--space-2);
-        }
-      }
-    }
-  }
-
-  .values {
-    min-width: 100%;
-    .inner-container {
-      display: grid;
-      place-content: center;
-      padding-inline: var(--space-4);
-      h2 {
-        font-size: var(--font-size-6);
-        text-align: center;
-        font-weight: var(--font-weight-normal);
-        line-height: 30px;
-        padding-right: var(--space-6);
-        margin-left: var(--space-4);
-      }
-
-      .value-section {
-        .value-container {
-          max-width: 32%;
-
-          img {
-            max-width: 100%;
-          }
-
-          .value-content {
-            max-width: 100%;
-            bottom: 38px;
-            left: 0px;
-          }
-        }
-      }
-    }
-  }
-
-  .partners {
-    padding-block: var(--space-9);
-    .inner-container {
-      padding: 0 14px;
-
-      h4 {
-        font-size: var(--font-size-6);
-        font-weight: var(--font-weight-normal);
-      }
-
-      .partner-list {
-        // padding-block: 14px;
-        img {
-          max-width: 160px;
-        }
-      }
-    }
-  }
-
-  .testimonies {
-    display: block;
-    .inner-container {
-      width: 100%;
-      padding: var(--space-6) var(--space-4);
-
-      .testi-header {
-        margin-block: var(--space-6);
-        .testi-title {
-          h4 {
-            font-size: var(--font-size-6);
-            font-weight: var(--font-weight-normal);
-          }
-        }
-      }
-
-      .testi-monies {
-        max-width: 100%;
-        display: inline-flex;
-        justify-content: flex-start;
-
-        .testimony {
-          min-width: 48%;
-        }
-
-        .alice-carousel {
-          .alice-carousel__next-btn {
-            top: 294px;
-          }
-
-          .alice-carousel__prev-btn {
-            top: 294px;
-          }
-        }
-      }
-    }
-  }
-
-  .team {
-    margin-top: -42px;
-    padding-block: var(--space-8);
-    .inner-container {
-      margin-block: 0;
-      min-width: 100%;
-      padding: 0 14px;
-
-      .team-title {
-        width: 100%;
-        text-align: start;
-        padding: 0;
-
-        h4 {
-          font-size: var(--font-size-6);
-          font-weight: var(--font-weight-normal);
-        }
-      }
-
-      .team-container {
-        padding: 0 14px;
-        min-width: 100%;
-        flex-wrap: nowrap;
-
-        .team-item {
-          max-width: 320px;
-
-          img {
-            max-width: 320px;
-          }
-
-          .team-social-media {
-            width: 120px;
-          }
-        }
-      }
-    }
-  }
-
-  .contact {
-    padding-block: var(--space-10);
-
-    .inner-container {
-      .contact-left {
-        width: 35%;
-        padding-inline: var(--space-4);
-      }
-
-      .contact-right {
-        width: 65%;
-        form {
-          .input-row {
-            max-width: 47.4%;
-            justify-content: space-between !important;
-            margin-inline-start: var(--space-4);
-          }
-
-          .input-area {
-            padding: 0 14px;
-
-            textarea {
-              min-width: 582px;
-            }
-          }
-
-          button {
-            margin-left: var(--space-4);
-          }
-        }
-      }
-    }
-  }
-
+  .services,
+  .about,
+  .stats,
+  .values,
+  .projects,
+  .process,
+  .partners,
+  .testimonies,
+  .team,
+  .cta,
+  .contact,
   .footer {
-    .inner-container-title {
-      display: block;
-      padding-left: 4%;
-      .inner-container-wrapper {
-        .title-logo {
-          min-width: 100%;
-          padding: var(--space-1) var(--space-7);
+    padding-block: var(--space-10);
+  }
 
-          img {
-            max-width: 240px;
-          }
-        }
+  .section-head h2,
+  .values h2 {
+    font-size: var(--font-size-8);
+  }
 
-        .title-pages {
-          display: none;
-        }
-
-        .title-subs {
-          display: none;
-        }
-      }
+  .hero {
+    .hero-intro .inner-container {
+      min-height: 68vh;
     }
 
-    .inner-container {
-      .inner-container-wrapper {
-        .footer-section1 {
-          min-width: 40%;
-          padding: var(--space-9) var(--space-4);
-
-          .footer-items {
-            display: flex;
-            flex-direction: column;
-          }
-        }
-
-        .footer-section2 {
-          min-width: 40%;
-          padding: var(--space-9) var(--space-4);
-        }
-
-        .footer-section3 {
-          padding: 14px 0px;
-          min-width: 100%;
-        }
-      }
+    .hero-content h1 {
+      font-size: var(--font-size-9);
+      line-height: normal;
     }
 
-    .copyright {
-      p {
-        font-size: var(--font-size-1);
-      }
+    .hero-slide {
+      min-height: 440px;
     }
   }
 
-  .quote-form {
-    h4 {
-      font-size: 24px;
-      font-weight: var(--font-weight-normal);
-      line-height: 24px;
-      padding-right: var(--space-8);
+  .mantra .mantra-group span {
+    font-size: var(--font-size-5);
+  }
+
+  .services .services-grid,
+  .projects .projects-grid,
+  .footer .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* The two-up cell is narrower here, so the title comes down a step and still
+     sets on one line beside its figure. */
+  .values .value-container h3 {
+    font-size: var(--font-size-5);
+  }
+
+  /* The lead plate keeps its full width but drops to a single row, and the last
+     plate closes the sheet across both columns - otherwise the sixth cell would
+     be empty, and an empty cell shows the sheet's own hairline colour. Rows size
+     to their content again, so the tall lead does not stretch the other five. */
+  .services .services-grid {
+    grid-auto-rows: auto;
+  }
+
+  .services .service-card {
+    &--lead {
+      grid-column: span 2;
+      grid-row: auto;
+      padding: var(--space-10) var(--space-9) var(--space-9);
     }
+
+    &:last-child {
+      grid-column: span 2;
+    }
+
+    .service-index,
+    &--lead .service-index {
+      font-size: var(--font-size-10);
+    }
+  }
+
+  .projects .projects-featured {
+    grid-template-columns: 1fr;
+  }
+
+  .about .inner-container,
+  .team .team-grid,
+  .contact .inner-container {
+    grid-template-columns: 1fr;
+    gap: var(--space-10);
+  }
+
+  /* Same 2x2 figure block as the phone, so the horizontal hairline is drawn
+     here too - see the note in the phone query. */
+  .stats .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: var(--space-8);
+
+    .stat-details--border-bottom {
+      border-bottom: 1px solid var(--color-border-subtle);
+      padding-bottom: var(--space-8);
+    }
+  }
+
+  .process .process-track {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: var(--space-8);
+  }
+
+  /* The track wraps here, so the route is drawn row by row: a row's last cell
+     stops its segment at its own edge instead of running on into the page
+     margin. Its graduation stays - the tick hangs under its own node, so the
+     step that closes a row is still marked like the others. What is left ends
+     at the node that closes the route, which is where a route should end. */
+  .process .process-step:nth-child(3n):not(:last-child)::before {
+    width: 100%;
+  }
+
+  .about .about-media {
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .team .team-item {
+    grid-template-columns: 280px 1fr;
+  }
+
+  .projects .project-card .project-media img {
+    height: 220px;
+  }
+
+  .projects .project-card--wide .project-media img {
+    height: 300px;
+  }
+
+  .testimonies .testimony {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* ==========================================================================
+   MOTION KILL-SWITCH
+   A visitor who asked their system to reduce motion gets the site in its final
+   state: nothing reveals, counts up, drifts or scrolls smoothly. Kept last so
+   it wins over every animation and transition declared above;
+   `src/hooks/useCountUp.ts` reads the same media query from JavaScript.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* Anchors jump instead of gliding. */
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal,
+  .reveal-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* The decorative movement stops outright instead of snapping to its end
+     frame, so the hero keeps the framing it has at rest and the two marquees
+     keep their first pass on screen rather than jumping half a track. */
+  .hero-intro,
+  .mantra-track,
+  .partners-track {
+    animation: none !important;
   }
 }

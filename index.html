@@ -2,8 +2,19 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo-icon.png" />
+    <link rel="icon" type="image/png" href="/logo-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Open Sans is the body face. The request lives here rather than as an
+         @import inside the stylesheet so the browser discovers it while parsing
+         the document - in parallel with the CSS bundle, instead of queueing
+         behind it. Weights 300/400/700/800 only: 500 and 600 are synthesized,
+         which global.scss documents. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700;800&display=swap"
+    />
     <meta
       name="description"
       content="Nous mettons à la disposition de nos clients notre expertise et
