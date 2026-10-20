@@ -1,0 +1,29 @@
+{
+  "name": "nyl-services-studio",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "yarn@4.17.1",
+  "type": "module",
+  "description": "Studio Sanity du site NYL SERVICES : réalisations et catalogue.",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "start": "sanity start",
+    "deploy": "sanity deploy",
+    "typecheck": "tsc --noEmit",
+    "import": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/import-content.mjs"
+  },
+  "dependencies": {
+    "@sanity/client": "^8.10.0",
+    "@sanity/vision": "^6.20.0",
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.20.0",
+    "styled-components": "^6.1.15"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { SECTION } from "../content/navigation";
-import type { Project } from "../content/projects";
-import { PROJECT_CATEGORIES, PROJECTS } from "../content/projects";
+import { useContent } from "../hooks/useContent";
 import { useReveal } from "../hooks/useReveal";
+import type { ContentProject } from "../lib/content";
+import { PLATE_SIZES, WIDE_SIZES } from "../lib/images";
 
 /** Sentinel for "no category selected", so the filter state stays one string. */
 const ALL = "Tout";
 
 interface ProjectCardProps {
-  project: Project;
+  project: ContentProject;
   /** Renders the card in the two-up "à la une" pair instead of the grid. */
   wide: boolean;
 }
@@ -17,6 +18,10 @@ interface ProjectCardProps {
  * One reference. The photograph is `alt=""` on purpose: it illustrates the
  * record next to it rather than carrying information of its own, and the title,
  * the category, the client and the location are all in the text.
+ *
+ * `sizes` is inert on a photograph from the bundle (it ships without a
+ * `srcSet`); on a CMS photograph it is what tells the browser which of the
+ * three CDN widths this frame needs.
  */
 function ProjectCard({ project, wide }: ProjectCardProps) {
   return (
@@ -24,7 +29,14 @@ function ProjectCard({ project, wide }: ProjectCardProps) {
       className={wide ? "project-card project-card--wide" : "project-card"}
     >
       <div className="project-media">
-        <img src={project.image} alt="" loading="lazy" decoding="async" />
+        <img
+          src={project.image.src}
+          srcSet={project.image.srcSet}
+          sizes={wide ? WIDE_SIZES : PLATE_SIZES}
+          alt={project.image.alt}
+          loading="lazy"
+          decoding="async"
+        />
         <span className="project-year">{project.year}</span>
       </div>
 
@@ -63,18 +75,20 @@ function ProjectCard({ project, wide }: ProjectCardProps) {
  *
  * The "à la une" pair is deliberately not filtered - it answers "what does the
  * work look like?" at a glance, and the chips below it narrow the remaining
- * six. The category list is derived from the data (`PROJECT_CATEGORIES`), so a
- * chip can never point at an empty grid.
+ * six. The category list is derived from the same projects the grid draws
+ * (`categoriesOf`), so a chip can never point at an empty grid, whether the
+ * content comes from the Studio or from the bundle.
  */
 function Projects() {
   const { ref, revealed } = useReveal<HTMLElement>();
+  const { projects, categories } = useContent();
   const [activeCategory, setActiveCategory] = useState(ALL);
 
-  const featured = PROJECTS.filter((project) => project.featured === true);
+  const featured = projects.filter((project) => project.featured === true);
   const grid =
     activeCategory === ALL
-      ? PROJECTS.filter((project) => project.featured !== true)
-      : PROJECTS.filter((project) => project.category === activeCategory);
+      ? projects.filter((project) => project.featured !== true)
+      : projects.filter((project) => project.category === activeCategory);
 
   return (
     <section
@@ -100,7 +114,7 @@ function Projects() {
           role="group"
           aria-label="Filtrer les réalisations"
         >
-          {[ALL, ...PROJECT_CATEGORIES].map((category) => (
+          {[ALL, ...categories].map((category) => (
             <button
               key={category}
               type="button"

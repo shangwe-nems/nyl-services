@@ -1,6 +1,6 @@
 import AliceCarousel from "react-alice-carousel";
 import { BsArrowLeft, BsArrowRight } from "react-icons/bs";
-import { BROCHURE_URL, OFFER_SUMMARY } from "../content/company";
+import { BROCHURE_URL } from "../content/company";
 import { EXPERTISES } from "../content/expertises";
 import { SECTION, sectionHref } from "../content/navigation";
 import { prefersReducedMotion, useReveal } from "../hooks/useReveal";
@@ -19,8 +19,6 @@ const SLIDE_INTERVAL = 7000;
  * `.hero-slide` in global.scss.
  */
 const slides = EXPERTISES.map((expertise) => {
-  const Icon = expertise.icon;
-
   return (
     // <article
     //   className="hero-slide"

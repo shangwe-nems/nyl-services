@@ -1,4 +1,4 @@
-import { BsClock, BsEnvelopeAt, BsGeoAlt, BsTelephone } from "react-icons/bs";
+import { BsEnvelopeAt, BsGeoAlt, BsTelephone } from "react-icons/bs";
 import { SECTION } from "../content/navigation";
 import { CONTACT_INFO } from "../content/site";
 import { useReveal } from "../hooks/useReveal";

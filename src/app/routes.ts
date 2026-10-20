@@ -40,7 +40,7 @@ export const routes: RouteObject[] = [
               title:
                 "NYL SERVICES — Génie industriel, supply chain & BTP en R.D. Congo",
               description:
-                "Génie industriel, chaîne d’approvisionnement et construction : NYL SERVICES accompagne vos projets en R.D. Congo, de l’étude à la mise en service.",
+                "Génie industriel, supply chain et BTP : NYL SERVICES conçoit, fabrique et installe vos équipements en R.D. Congo, de l’étude à la mise en service.",
             } satisfies RouteMeta,
           },
           {

@@ -2,6 +2,7 @@
   "name": "nyl-services",
   "private": true,
   "version": "0.1.0",
+  "packageManager": "yarn@4.17.1",
   "homepage": "https://nylservices.com",
   "type": "module",
   "scripts": {
@@ -29,6 +30,8 @@
     "@emotion/react": "^11.11.1",
     "@mantine/core": "^6.0.17",
     "@mantine/hooks": "^6.0.17",
+    "@sanity/client": "^8.10.0",
+    "@sanity/image-url": "^2.1.1",
     "react": "^18.2.0",
     "react-alice-carousel": "^2.7.1",
     "react-dom": "^18.2.0",

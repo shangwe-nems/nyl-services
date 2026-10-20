@@ -373,9 +373,12 @@ section[id] {
       align-items: center;
 
       li {
-        margin-inline-end: var(--space-7);
+        /* Tightened from --space-7 when the seventh entry (Catalogue) joined
+           the bar: seven labels plus their separators and the social block have
+           to fit inside the fixed 1200px measure. */
+        margin-inline-end: var(--space-6);
         border-inline-end: 1px solid var(--color-green);
-        padding-inline-end: var(--space-7);
+        padding-inline-end: var(--space-6);
 
         a {
           display: block;
@@ -1506,8 +1509,252 @@ section[id] {
 }
 
 /* ==========================================================================
-   PROCESS - the delivery path, drawn as a route
+   CATALOGUE - the plate grid: one product per plate, its own photographs
+   Three plates to a line and the middle one dropped a step, so the section
+   reads as a spread rather than as a table. Each plate carries its own carousel
+   because three of them are on screen at once; the controls borrow the hero's
+   square button and 18x2 bar dots, so the page still has exactly one control
+   language.
    ========================================================================== */
+.catalogue {
+  width: 100%;
+  padding-block: var(--space-11);
+  background-color: var(--color-offwhite);
+
+  .inner-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  /* The count is a folio mark, not a second heading: it sits on the baseline of
+     the head so the eye reads "Catalogue / 06 produits" as one opening line. */
+  .catalogue-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-7);
+  }
+
+  .catalogue-count {
+    flex-shrink: 0;
+    padding-bottom: var(--space-2);
+    color: var(--color-gray-600);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-2);
+    text-align: right;
+
+    strong {
+      display: block;
+      color: var(--color-green);
+      font-size: var(--font-size-8);
+      font-weight: var(--font-weight-bold);
+      line-height: normal;
+    }
+  }
+
+  /* `minmax(0, 1fr)` rather than `1fr`: a plain `1fr` track is `minmax(auto,
+     1fr)`, so the track takes its item's min-content width as its floor. The
+     carousel stage is `white-space: nowrap` and every stage item - visible ones
+     and the clones - is given the card's full width in pixels, which makes the
+     card's min-content several cards wide and pushes the whole grid out of the
+     container. The zero minimum keeps the track at the width the container
+     hands it; the plate's own `overflow: hidden` then clips the stage.
+
+     Three to a line above the tablet breakpoint: at two-up the photograph was
+     wider than the copy beneath it, so a plate read as a picture rather than as
+     a label for one product. */
+  .catalogue-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-9) var(--space-6);
+    margin-top: var(--space-9);
+  }
+
+  .catalogue-card {
+    /* Same reason as the track above, one level down: an automatic minimum
+       width would let the carousel stage stretch the plate itself. */
+    min-width: 0;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-gray-200);
+
+    /* The offset that makes the spread. `align-items: start` above keeps the
+       shorter plate its natural height instead of stretching it to its
+       neighbour, so no two plates share a bottom edge. With three to a line the
+       drop belongs to the middle plate, which steps every line at the same
+       place; dropping every other plate would stagger the line unevenly. */
+    &:nth-child(3n + 2) {
+      margin-top: var(--space-10);
+    }
+  }
+
+  .catalogue-media {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-bg-subtle);
+
+    img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      transition: transform var(--duration-slow) var(--ease-out);
+    }
+  }
+
+  .catalogue-card:hover .catalogue-media img {
+    transform: scale(1.03);
+  }
+
+  /* The controls sit on the photograph, so each one carries its own navy plate
+     - the treatment `.carousel-btn` already brings with it, and the same plate
+     the dots get below, which is what keeps them legible over any shot. */
+  .catalogue-media .alice-carousel__prev-btn,
+  .catalogue-media .alice-carousel__next-btn {
+    position: absolute;
+    bottom: var(--space-4);
+    width: auto;
+    padding: 0;
+    text-align: left;
+  }
+
+  .catalogue-media .alice-carousel__prev-btn {
+    right: calc(var(--space-4) + 48px + var(--space-2));
+    left: auto;
+  }
+
+  .catalogue-media .alice-carousel__next-btn {
+    right: var(--space-4);
+    left: auto;
+  }
+
+  .catalogue-media .alice-carousel__dots {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-4);
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    background-color: var(--color-navy-overlay);
+    text-align: left;
+
+    & > li {
+      display: inline-block;
+    }
+
+    &-item:not(.__custom) {
+      width: 18px;
+      height: 2px;
+      border-radius: 0;
+      cursor: pointer;
+      background-color: var(--color-border-subtle);
+
+      &:not(:last-child) {
+        margin-right: var(--space-3);
+      }
+
+      &:hover,
+      &.__active {
+        background-color: var(--color-green);
+      }
+    }
+  }
+
+  .catalogue-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-6) var(--space-7);
+  }
+
+  /* Museum label: the plate number on the left, the family on the right, over
+     the hairline that separates the photograph from its caption. */
+  .catalogue-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-gray-200);
+
+    .catalogue-index {
+      color: var(--color-green);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .catalogue-family {
+      color: var(--color-gray-500);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      text-transform: uppercase;
+    }
+  }
+
+  /* 20px, the title step the three-up project plates already use: at a third of
+     the measure a 28px title wraps to three lines and stops reading as the
+     label of the plate. */
+  .catalogue-card h3 {
+    color: var(--color-ink);
+    font-size: var(--font-size-5);
+    line-height: normal;
+  }
+
+  .catalogue-card p {
+    color: var(--color-gray-600);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-2);
+    line-height: 24px;
+  }
+
+  .catalogue-specs {
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--color-gray-200);
+
+    div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-block: var(--space-3);
+      border-bottom: 1px solid var(--color-gray-200);
+    }
+
+    dt {
+      color: var(--color-gray-500);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-1);
+      text-transform: uppercase;
+    }
+
+    dd {
+      color: var(--color-ink);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-2);
+      text-align: right;
+    }
+  }
+
+  .catalogue-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    color: var(--color-green);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+
+    &:hover {
+      color: var(--color-green-dark);
+    }
+  }
+}
+
+
 .process {
   width: 100%;
   padding-block: var(--space-11);
@@ -2698,12 +2945,35 @@ section[id] {
 @media only screen and (max-width: 767px) {
   @include shell-collapse;
 
+  /* Side gutter. Below the 1200px measure the container is the viewport, so
+     without this the copy sits on the screen edge. The full-bleed bands - the
+     mantra, the partner track and the copyright strip - are not inside a
+     container and keep their edge-to-edge treatment; the masthead already
+     carries its own gutter. */
+  .hero .inner-container,
+  .services .inner-container,
+  .about .inner-container,
+  .stats .inner-container,
+  .values .inner-container,
+  .projects .inner-container,
+  .catalogue .inner-container,
+  .process .inner-container,
+  .partners .inner-container,
+  .testimonies .inner-container,
+  .team .inner-container,
+  .cta .inner-container,
+  .contact .inner-container,
+  .footer .inner-container {
+    padding-inline: var(--space-5);
+  }
+
   /* ---- every section loses the desktop rhythm ---- */
   .services,
   .about,
   .stats,
   .values,
   .projects,
+  .catalogue,
   .process,
   .partners,
   .testimonies,
@@ -2870,6 +3140,37 @@ section[id] {
     height: 240px;
   }
 
+  /* Plates stack here, so the dropped even plate would only push the odd one
+     down for no reason, and the folio mark moves under the heading. */
+  .catalogue .catalogue-head {
+    display: block;
+  }
+
+  .catalogue .catalogue-count {
+    padding-top: var(--space-5);
+    padding-bottom: 0;
+    text-align: left;
+
+    strong {
+      display: inline-block;
+      margin-right: var(--space-2);
+      font-size: var(--font-size-7);
+    }
+  }
+
+  .catalogue .catalogue-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .catalogue .catalogue-card:nth-child(3n + 2) {
+    margin-top: 0;
+  }
+
+  .catalogue .catalogue-media img {
+    height: 220px;
+  }
+
   /* The route turns vertical. With one column the spine runs down the left edge
      of the track, and every step's segment carries it across the row gap to the
      next node; the node stays at the head of its step, so the number, the icon,
@@ -2947,11 +3248,31 @@ section[id] {
 @media only screen and (min-width: 768px) and (max-width: 1140px) {
   @include shell-collapse;
 
+  /* Same side gutter as the phone, one step wider: at this width the container
+     is the viewport, so the copy would otherwise sit on the screen edge. */
+  .hero .inner-container,
+  .services .inner-container,
+  .about .inner-container,
+  .stats .inner-container,
+  .values .inner-container,
+  .projects .inner-container,
+  .catalogue .inner-container,
+  .process .inner-container,
+  .partners .inner-container,
+  .testimonies .inner-container,
+  .team .inner-container,
+  .cta .inner-container,
+  .contact .inner-container,
+  .footer .inner-container {
+    padding-inline: var(--space-6);
+  }
+
   .services,
   .about,
   .stats,
   .values,
   .projects,
+  .catalogue,
   .process,
   .partners,
   .testimonies,
@@ -3075,6 +3396,27 @@ section[id] {
 
   .projects .project-card--wide .project-media img {
     height: 300px;
+  }
+
+  /* Two to a line here: a third column would leave the copy under each plate
+     too narrow to set. The spread is kept - it is what makes the section - but
+     the drop comes down one step and belongs to every other plate again, since
+     a line holds two. */
+  .catalogue .catalogue-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-7) var(--space-6);
+  }
+
+  .catalogue .catalogue-card:nth-child(3n + 2) {
+    margin-top: 0;
+  }
+
+  .catalogue .catalogue-card:nth-child(even) {
+    margin-top: var(--space-9);
+  }
+
+  .catalogue .catalogue-media img {
+    height: 240px;
   }
 
   .testimonies .testimony {

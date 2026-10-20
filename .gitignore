@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Linked Vercel project (see README, Deployment)
+.vercel
+
+# Sanity Studio is a package of its own (see studio/README.md); its install state,
+# its CLI runtime and its dataset exports are local artefacts, not sources.
+studio/.yarn
+studio/.sanity
+studio/exports
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

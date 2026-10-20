@@ -1,4 +1,5 @@
 import AboutSingle from "../sections/AboutSingle";
+import Catalogue from "../sections/Catalogue";
 import Contact from "../sections/Contact";
 import CtaBand from "../sections/CtaBand";
 import HeroServices from "../sections/HeroServices";
@@ -18,7 +19,8 @@ import Values from "../sections/Values";
  * Every block is a section of this one document, which is what makes the
  * navigation work as anchors rather than routes. The order is also the reading
  * order of the argument: what we promise, what we do, who we are, what we have
- * delivered, how we deliver it, with whom, and how to reach us.
+ * delivered, the equipment we build, how we deliver it, with whom, and how to
+ * reach us.
  *
  * The bare bands that used to separate the sections (`bg-img`, `bg-img2`,
  * `background-cover`) are gone: each full-bleed surface is now owned by the
@@ -34,6 +36,7 @@ function HomePage() {
       <Stats />
       <Values />
       <Projects />
+      <Catalogue />
       <Process />
       <Partners />
       <Testimonies />
