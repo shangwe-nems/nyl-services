@@ -39,6 +39,11 @@ no server of ours).
    If the subdomain is taken, change `studioHost` in `sanity.cli.ts` and deploy
    again. Nothing in the site references the Studio's URL.
 
+   `deployment.appId` in the same file is what makes `yarn deploy` update the
+   existing application instead of asking for a hostname each time; the Studio
+   itself is then reachable at the URL above (signed-in editors only) and in the
+   Sanity dashboard under that app id.
+
 ## 2. Seed the content
 
 The eight references and six products already shipped in `src/content/` are the
@@ -53,9 +58,14 @@ yarn import --dry-run    # lists what would be written; uploads nothing
 yarn import              # uploads the photographs, writes the documents
 ```
 
-- The script is idempotent: `_id`s are `project.<slug>` and `catalogue.<slug>`,
+- The script is idempotent: `_id`s are `project-<slug>` and `catalogue-<slug>`,
   so a re-run replaces rather than duplicates. A re-run **overwrites** any edit
   made to those documents, so run it once and edit in the Studio afterwards.
+- The `_id`s contain no dot on purpose. The dataset's public read ACL is
+  `_id in path("*")`, and GROQ reads a dot as a path separator, so a dotted id
+  is invisible to visitors: the site stays empty while the Studio shows the
+  documents. Anything created in the Studio gets a dotless UUID, which is why
+  hand-created documents appear and seeded ones did not.
 - Each photograph is uploaded once per run, even when several plates use it.
 - After the import, **publish** the documents in the Studio. Imported documents
   are created as published already, so this is only needed after editing.

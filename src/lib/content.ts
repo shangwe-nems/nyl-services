@@ -176,6 +176,15 @@ export function categoriesOf(projects: ContentProject[]): ProjectCategory[] {
  * Resolves to `null` when no Sanity project is configured, so the caller keeps
  * the bundled content. A failed request is left to reject: `useContent` decides
  * what an outage means, and the answer is "keep showing the page".
+ *
+ * A *successful* read that comes back empty is treated the same way, per
+ * section: an empty list keeps the bundled records instead of replacing them.
+ * Without that, a dataset whose documents are missing - not yet seeded, or
+ * seeded under ids the public read cannot see - resolves successfully to
+ * nothing, and `useContent` faithfully overwrites a populated page with an
+ * empty one. A section is only emptied by a code change, never by an accident
+ * in the Content Lake; should an editor ever need to empty one on purpose, that
+ * wants an explicit switch in the schema, not an empty document list.
  */
 export async function fetchContent(): Promise<ContentBundle | null> {
   if (sanityClient === null) {
@@ -192,5 +201,17 @@ export async function fetchContent(): Promise<ContentBundle | null> {
     .map(toProduct)
     .filter((product): product is ContentProduct => product !== null);
 
-  return { projects, catalogue, categories: categoriesOf(projects) };
+  // Per section, so a dataset that is empty on one side still shows the other
+  // from the CMS. `categories` is derived from whatever `projects` ends up
+  // being, so the chips can never point at a grid that is not on screen.
+  const resolvedProjects =
+    projects.length > 0 ? projects : BUNDLED_CONTENT.projects;
+  const resolvedCatalogue =
+    catalogue.length > 0 ? catalogue : BUNDLED_CONTENT.catalogue;
+
+  return {
+    projects: resolvedProjects,
+    catalogue: resolvedCatalogue,
+    categories: categoriesOf(resolvedProjects),
+  };
 }

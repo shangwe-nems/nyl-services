@@ -48,7 +48,10 @@ knows, and a refused origin is silent: the sections fall back to the bundled
 copy. Add `https://nyl-services-*.vercel.app` too if preview deployments should
 read the CMS.
 
-The Studio is deployed on its own, with `yarn deploy` from `studio/`.
+The Studio is deployed on its own, with `yarn deploy` from `studio/`; it lives at
+<https://nyl-services.sanity.studio>. Set the `VITE_SANITY_*` variables for the
+Production *and* Preview environments: a preview deployment without them serves
+the bundled copy, which looks like the CMS being ignored.
 
 **Apache** - upload `dist/` as before; `public/.htaccess` supplies the same
 rewrite.
@@ -68,6 +71,16 @@ so it must never run as part of a build.
 - **With one**, the sections read the published dataset at load time, and fall
   back to those same bundled files if the CDN cannot be reached. A CMS outage
   therefore degrades to the previous copy instead of an empty page.
+- The same fallback covers a read that **succeeds but returns nothing**: an empty
+  section keeps the bundled records rather than blanking the page. Without it a
+  seeding mistake - or documents the public read cannot see - turns a populated
+  page into an empty grid with no error anywhere. A section is emptied by a code
+  change, never by the dataset being empty; an editor who needs to hide one wants
+  an explicit switch in the schema.
+- Documents must have an `_id` **without a dot**. The dataset's public read ACL is
+  `_id in path("*")` and GROQ reads a dot as a path separator, so `project.x` is
+  invisible to visitors while the Studio shows it. UUIDs (anything created in the
+  Studio) and the seeding script's `project-<slug>` / `catalogue-<slug>` are fine.
 
 Provisioning the project, seeding it with the current copy, inviting editors and
 running backups: [`studio/README.md`](studio/README.md).

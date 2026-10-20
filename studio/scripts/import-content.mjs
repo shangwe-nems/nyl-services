@@ -8,11 +8,17 @@
  * record - so the Studio starts as an editable copy of the page, not as an empty
  * shell, and the site's fallback can never describe a different site.
  *
- * Safe to re-run: every document has a deterministic `_id` (`project.<slug>`,
- * `catalogue.<slug>`) and is written with `createOrReplace`, and every
+ * Safe to re-run: every document has a deterministic `_id` (`project-<slug>`,
+ * `catalogue-<slug>`) and is written with `createOrReplace`, and every
  * photograph is uploaded at most once per run even when three plates share it.
  * Re-running after an edit overwrites that edit - the script is a seeding tool,
  * not a synchroniser.
+ *
+ * The `_id` must not contain a dot: the dataset's public read ACL is
+ * `_id in path("*")`, so a dotted id (which GROQ reads as a path with two
+ * segments) is invisible to anonymous visitors - the site would show nothing
+ * while the Studio showed everything. Verified against this project: two
+ * identical test documents, only the dotless one was readable without a token.
  *
  * Usage:
  *   yarn import --dry-run     # print the plan, upload nothing, write nothing
@@ -125,7 +131,7 @@ const orderOf = (index) => (index + 1) * 10;
 
 function projectDocument(project, index, assetId) {
   return {
-    _id: `project.${project.slug}`,
+    _id: `project-${project.slug}`,
     _type: "project",
     title: project.title,
     slug: { _type: "slug", current: project.slug },
@@ -170,7 +176,7 @@ async function catalogueDocument(product, index) {
   }
 
   return {
-    _id: `catalogue.${product.slug}`,
+    _id: `catalogue-${product.slug}`,
     _type: "catalogueProduct",
     name: product.name,
     slug: { _type: "slug", current: product.slug },
