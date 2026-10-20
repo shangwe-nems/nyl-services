@@ -15,4 +15,7 @@ export default defineCliConfig({
     dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
   },
   studioHost: "nyl-services",
+  deployment: {
+    appId: 'kx5n4ajatbs81kxjtky79mpo',
+  },
 });
