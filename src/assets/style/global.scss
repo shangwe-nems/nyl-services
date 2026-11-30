@@ -289,20 +289,18 @@ section[id] {
       right: var(--space-5);
       transform: translateY(-50%);
       display: none;
-      transition:
-        background-color var(--duration-fast) var(--ease-out),
-        transform var(--duration-base) var(--ease-out);
+      transition: background-color var(--duration-fast) var(--ease-out);
 
       &:hover {
         background-color: var(--color-green);
         color: var(--color-offwhite);
       }
 
-      /* Drawer open: the icon turns a quarter turn and the button takes the
-         brand green, so the state reads without looking at the drawer. */
+      /* Drawer open: the mark becomes a close icon (see Header) and the button
+         takes the brand green, so the state reads without looking at the
+         drawer. */
       &.active {
         background-color: var(--color-green);
-        transform: translateY(-50%) rotate(90deg);
       }
     }
 
@@ -2842,13 +2840,18 @@ section[id] {
    (tablet). Above 1140 the desktop rules above apply exactly as written.
    ========================================================================== */
 
+/* The masthead is this tall at both reduced widths, and the drawer measures
+   itself against what the viewport has left below it - so both read the number
+   from here rather than repeating it. */
+$masthead-height: 96px;
+
 /* The masthead and the navigation bar collapse at every reduced width, so the
    declarations live once here and both queries include them. The desktop
    `active` underline is not re-drawn inside the drawer: there is no 68px bar
    for it to sit on. */
 @mixin shell-collapse {
   .header {
-    min-height: 96px;
+    min-height: $masthead-height;
     min-width: 100%;
     display: inline-flex;
     justify-content: center;
@@ -2888,26 +2891,47 @@ section[id] {
   .inner-container-nav {
     position: relative;
     z-index: var(--z-sticky);
-    display: none;
+    /* Collapsed to nothing rather than `display: none`: the drawer is a child
+       of this element, so hiding the container would hide the menu with it.
+       The 68px bar is removed by the `.navbar` rule below; what is left takes
+       no room in the flow. */
+    height: 0;
 
     .navbar {
       display: none;
     }
 
-    /* The drawer. Same width as the previous build's; the entries are anchors
-       now, so `onNavigate` closing the drawer is what stands in for a page
-       transition. */
+    /* The drawer. The entries are anchors, so `onNavigate` closing the drawer
+       is what stands in for a page transition.
+
+       Height is the rest of the viewport below the masthead, and no more. It
+       used to be `min-height: 100dvh` while starting under the header, so its
+       foot sat a masthead's worth past the bottom edge and the footer could
+       only be reached by scrolling - the page behind is locked, so that scroll
+       had nowhere to go. */
     .expanded {
-      display: block;
+      /* A column, so the footer can be held on the bottom edge: the auto
+         top margin on `.social-media` below absorbs whatever height the list
+         does not need, and goes to zero once the list needs the room. */
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
       position: absolute;
       right: 0;
-      width: 268px;
-      min-height: 100vh;
-      /* On a phone the URL bar makes 100vh taller than the visible viewport,
-         which would push the last link of the drawer under the browser chrome.
+      max-width: 100%;
+      height: calc(100vh - #{$masthead-height});
+      /* On a phone the URL bar makes 100vh taller than the visible viewport.
          dvh tracks the visible box; the vh line above stays as the fallback for
          browsers that do not know dvh, and is dropped where dvh is understood. */
-      min-height: 100dvh;
+      height: calc(100dvh - #{$masthead-height});
+      /* Portrait never scrolls: the list and the footer share the height set
+         above and nothing is left over. This is the escape hatch for the one
+         case that cannot fit - a phone held in landscape - where clipping the
+         last entry would put it out of reach; `overscroll-behavior` keeps the
+         locked page behind from taking that scroll. */
+      overflow-y: auto;
+      overscroll-behavior: contain;
       padding-inline: var(--space-4);
       background-color: var(--color-green);
       z-index: var(--z-overlay);
@@ -2934,20 +2958,40 @@ section[id] {
         }
       }
 
+      /* The foot of the drawer. The auto top margin is what holds this block on
+         the bottom edge of the panel; the icon row is the last thing the menu
+         ends on, with the quote button above it (see `order` below). */
       .social-media {
+        display: flex;
+        justify-content: end;
+        align-items: center;
         height: auto;
+        margin-block-start: auto;
         flex-wrap: wrap;
         gap: var(--space-4);
         padding: var(--space-5) var(--space-6);
+        
 
         span {
           margin-inline: 0;
         }
 
         button {
+          /* Ordered above the icons rather than after them, so the social row
+             is what sits on the panel's bottom edge; the full basis gives the
+             button a line of its own instead of sharing one with the icons.
+             Blue where the bar keeps green: green on the green panel loses the
+             button, and blue is the panel's own secondary. */
+          order: -1;
+          flex: 0 0 100%;
           margin-left: 0;
           height: auto;
-          padding: var(--space-3) var(--space-5);
+          padding: var(--space-5) var(--space-5);
+          background-color: var(--color-blue);
+
+          &:hover {
+            background-color: var(--color-navy);
+          }
         }
       }
     }

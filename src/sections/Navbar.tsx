@@ -1,5 +1,5 @@
-import { SOCIAL_LINKS } from "../content/site";
 import { NAV_IDS, NAV_ITEMS, sectionHref } from "../content/navigation";
+import { SOCIAL_LINKS } from "../content/site";
 import { useScrollSpy } from "../hooks/useScrollSpy";
 
 interface NavbarProps {

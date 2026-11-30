@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { BsClock, BsEnvelopeAt, BsList, BsTelephone } from "react-icons/bs";
+import { BsClock, BsEnvelopeAt, BsList, BsTelephone, BsX } from "react-icons/bs";
 import { CONTACT_INFO, SITE_NAME } from "../content/site";
 
 interface HeaderProps {
@@ -9,7 +9,9 @@ interface HeaderProps {
 
 /**
  * Masthead: logo, the three contact shortcuts and - below 1140px, where the
- * navigation bar is hidden - the button that opens the mobile drawer.
+ * navigation bar is hidden - the button that opens the mobile drawer. While
+ * the drawer is open the button shows a close mark instead, and still takes
+ * the visitor back to the collapsed state.
  *
  * The header and the footer show the *first* email and phone only; the full
  * list, including the office address, is published in the contact section.
@@ -26,9 +28,9 @@ function Header({ isNavExpanded, onToggleNav }: HeaderProps) {
           className={isNavExpanded ? "hamburger active" : "hamburger"}
           onClick={onToggleNav}
           aria-expanded={isNavExpanded}
-          aria-label="Ouvrir le menu"
+          aria-label={isNavExpanded ? "Fermer le menu" : "Ouvrir le menu"}
         >
-          <BsList size={28} />
+          {isNavExpanded ? <BsX size={28} /> : <BsList size={28} />}
         </button>
         <div className="header-info">
           <div className="header-info-item">
