@@ -2883,10 +2883,12 @@ section[id] {
   section[id] {
     scroll-margin-top: var(--space-6);
   }
+  
 
   .inner-container-nav {
     position: relative;
     z-index: var(--z-sticky);
+    display: none;
 
     .navbar {
       display: none;
