@@ -17,7 +17,9 @@ yarn preview    # serve dist/ locally
 ## Deployment
 
 The build is static: `yarn build` writes `dist/`, which is uploaded as-is. Two
-hosts are supported from that same output.
+hosts are supported from that same output. The full runbook - prerequisites,
+Vercel and Apache steps, environment variables, CORS, the CMS content model,
+seeding, backups and troubleshooting - is [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 **Vercel** - import the repository, leave the framework preset on *Vite* and the
 root directory at the repository root. `vercel.json` pins the rest:

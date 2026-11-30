@@ -421,7 +421,12 @@ section[id] {
       height: 68px;
 
       span {
-        margin-inline: var(--space-4);
+        /* Halved from --space-4 when Facebook and TikTok joined the row: five
+           22px icons plus their margins and the quote button still have to fit
+           the fixed 1200px bar without pushing a nav label onto a second
+           line. The icons stay grouped, which is what the tighter step reads
+           as at this size. */
+        margin-inline: var(--space-2);
 
         a {
           color: var(--color-offwhite);
@@ -2543,6 +2548,11 @@ section[id] {
 
   .footer-social ul {
     flex-direction: row;
+    /* Five icons leave this row a couple of pixels of slack inside its `1fr`
+       track at the 1200px measure, and none at all on narrower desktops. The
+       wrap keeps the row inside the column instead of letting it overflow;
+       `gap` above already supplies the row gap. */
+    flex-wrap: wrap;
     gap: var(--space-5);
 
     li a {

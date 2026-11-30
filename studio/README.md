@@ -8,6 +8,9 @@ nor the Apache host knows it exists.
 Hosted at **https://nyl-services.sanity.studio** (Sanity's free Studio hosting,
 no server of ours).
 
+The end-to-end runbook, including the site's own deploy and the CORS setup, is
+[`../DEPLOYMENT.md`](../DEPLOYMENT.md). This file covers the Studio specifically.
+
 ---
 
 ## 1. One-time setup

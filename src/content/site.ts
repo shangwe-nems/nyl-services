@@ -1,5 +1,11 @@
 import type { IconType } from "react-icons";
-import { BsInstagram, BsLinkedin, BsTwitter } from "react-icons/bs";
+import {
+  BsFacebook,
+  BsInstagram,
+  BsLinkedin,
+  BsTiktok,
+  BsTwitter,
+} from "react-icons/bs";
 
 export const SITE_NAME = "NYL SERVICES";
 
@@ -66,6 +72,16 @@ export const SOCIAL_LINKS: SocialLink[] = [
     icon: BsInstagram,
   },
   {
+    label: "Facebook",
+    href: "https://www.facebook.com/share/1GhM8fC4V8/?mibextid=wwXIfr",
+    icon: BsFacebook,
+  },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@nyl.services.sarl?_r=1&_t=ZS-9AnOQiSRjIT",
+    icon: BsTiktok,
+  },
+  {
     label: "Twitter",
     href: "https://twitter.com/NylSarl?t=igCK6RC8FrN9ofBJ4dBtSQ&s=08",
     icon: BsTwitter,
@@ -77,5 +93,5 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ];
 
-/** The footer lists social links in reverse order (LinkedIn → Instagram). */
+/** The footer lists the same five links in reverse order (LinkedIn → Instagram). */
 export const FOOTER_SOCIAL_LINKS: SocialLink[] = [...SOCIAL_LINKS].reverse();
