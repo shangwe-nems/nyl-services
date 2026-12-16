@@ -1,109 +1,126 @@
 # NYL SERVICES — site vitrine
 
-The public site: one page, six sections, in French. React 18 + Vite 4 + Sass,
-Mantine for the contact form, no server of its own - `yarn build` produces a
-static `dist/` that is uploaded as-is (see `public/.htaccess`).
+Site multipage de NYL SERVICES SARL (génie industriel, supply chain &
+logistique, BTP & routes, RDC). Chaque page est **prégénérée en HTML statique**
+au build : contenu, balises meta et JSON-LD sont lisibles sans JavaScript.
+React prend ensuite le relais (hydratation) pour la navigation, les filtres et
+les formulaires.
 
-## Commands
+| | |
+| --- | --- |
+| Framework | React 19 + React Router 7 (mode framework, `ssr: false` + `prerender`) |
+| Styles | Tailwind CSS v4 : jetons dans `src/styles/app.css` (`@theme`) |
+| Polices | Inter (texte) et Archivo (titres), auto-hébergées (`@fontsource-variable`) |
+| Images | `vite-imagetools` : AVIF / WebP / JPEG, plusieurs tailles, `<picture>` |
+| Contenu | fichiers TypeScript typés (`src/content`), MDX pour les actualités, Sanity (réalisations, catalogue) lu au build |
+| Formulaires | React Hook Form + Zod → API e-mail existante (Render) |
+| Qualité | TypeScript strict, ESLint 9, Prettier |
+
+## Démarrer
+
+Prérequis : **Node ≥ 20.19** (voir `.nvmrc`) et Yarn 4 via Corepack.
 
 ```bash
-yarn            # install
-yarn dev        # http://localhost:5173
-yarn lint       # eslint, zero warnings tolerated
-yarn build      # typecheck, then build into dist/
-yarn preview    # serve dist/ locally
+nvm use                 # Node 20.19
+corepack enable
+yarn install
+cp .env.example .env    # facultatif : tout a une valeur par défaut
+yarn dev                # http://localhost:5173
 ```
 
-## Deployment
+| Commande | Effet |
+| --- | --- |
+| `yarn dev` | serveur de développement |
+| `yarn build` | types + prérendu de toutes les pages dans `build/client/`, puis `404.html`, `sitemap.xml`, `robots.txt` |
+| `yarn preview` | sert `build/client/` comme en production (vraies 404, compression) sur http://localhost:4173 |
+| `yarn typecheck` / `yarn lint` / `yarn format` | contrôles |
 
-The build is static: `yarn build` writes `dist/`, which is uploaded as-is. Two
-hosts are supported from that same output. The full runbook - prerequisites,
-Vercel and Apache steps, environment variables, CORS, the CMS content model,
-seeding, backups and troubleshooting - is [`DEPLOYMENT.md`](DEPLOYMENT.md).
-
-**Vercel** - import the repository, leave the framework preset on *Vite* and the
-root directory at the repository root. `vercel.json` pins the rest:
-
-- `buildCommand: yarn build`, `outputDirectory: dist`;
-- every path rewritten to `/index.html`, because the router owns the URLs (this
-  is what `public/.htaccess` does for Apache, and is inert on Vercel);
-- `Cache-Control: immutable` for `/assets/*`, whose names are content-hashed.
-
-`packageManager: yarn@4.17.1` in `package.json` is what makes Vercel run Yarn 4
-through Corepack; from the `yarn.lock` alone it would pick Yarn 1, which cannot
-read a Berry lockfile.
-
-Every `VITE_*` value is inlined **at build time**, so changing one means a new
-deployment, not a restart:
-
-| Variable | Required | Default |
-| --- | --- | --- |
-| `VITE_SANITY_PROJECT_ID` | for the CMS | empty - the site renders `src/content/` |
-| `VITE_SANITY_DATASET` | no | `production` |
-| `VITE_SANITY_API_VERSION` | no | `2026-03-01` |
-| `VITE_API_URL` | no | the production email API |
-| `VITE_SITE_URL` | no | `https://nylservices.com` |
-
-The domain must also be added to the project's CORS origins (sanity.io/manage,
-Settings then API settings), with credentials off. Sanity only answers origins it
-knows, and a refused origin is silent: the sections fall back to the bundled
-copy. Add `https://nyl-services-*.vercel.app` too if preview deployments should
-read the CMS.
-
-The Studio is deployed on its own, with `yarn deploy` from `studio/`; it lives at
-<https://nyl-services.sanity.studio>. Set the `VITE_SANITY_*` variables for the
-Production *and* Preview environments: a preview deployment without them serves
-the bundled copy, which looks like the CMS being ignored.
-
-**Apache** - upload `dist/` as before; `public/.htaccess` supplies the same
-rewrite.
-
-`yarn images:prune` is a local, one-off command: it removes photographs from
-`public/`, the very copy the site falls back to when the CMS cannot be reached,
-so it must never run as part of a build.
-
-## Content
-
-`Réalisations` and `Catalogue` are edited in a Sanity Studio. Everything else
-(hero, services, testimonials, contact) lives in `src/content/`.
-
-- **Without a Sanity project** the site renders `src/content/projects.ts` and
-  `src/content/catalogue.ts` directly. That is the default: leave
-  `VITE_SANITY_PROJECT_ID` empty and nothing changes for visitors.
-- **With one**, the sections read the published dataset at load time, and fall
-  back to those same bundled files if the CDN cannot be reached. A CMS outage
-  therefore degrades to the previous copy instead of an empty page.
-- The same fallback covers a read that **succeeds but returns nothing**: an empty
-  section keeps the bundled records rather than blanking the page. Without it a
-  seeding mistake - or documents the public read cannot see - turns a populated
-  page into an empty grid with no error anywhere. A section is emptied by a code
-  change, never by the dataset being empty; an editor who needs to hide one wants
-  an explicit switch in the schema.
-- Documents must have an `_id` **without a dot**. The dataset's public read ACL is
-  `_id in path("*")` and GROQ reads a dot as a path separator, so `project.x` is
-  invisible to visitors while the Studio shows it. UUIDs (anything created in the
-  Studio) and the seeding script's `project-<slug>` / `catalogue-<slug>` are fine.
-
-Provisioning the project, seeding it with the current copy, inviting editors and
-running backups: [`studio/README.md`](studio/README.md).
-
-## Layout
+## Organisation
 
 ```
 src/
-  app/          router and providers
-  sections/     one file per band of the page
-  content/      copy and the bundled fallback for the CMS sections
-  lib/          Sanity client, image URLs, content read
-  hooks/        reveal-on-scroll, content
-  assets/style/ the design system's tokens and every rule that uses them
-scripts/        image optimisation and pruning
-studio/         the Sanity Studio (separate package, own lockfile)
-public/         photographs, logos, .htaccess
+  root.tsx              mise en page commune, JSON-LD Organization/LocalBusiness
+  routes.ts             table des routes
+  routes/*.tsx          une page par fichier (meta, loader, composant)
+  components/
+    layout/             en-tête (méga-menus, menu mobile), pied de page, WhatsApp, fil d'Ariane
+    sections/           blocs de page réutilisables (hero, cartes, chiffres, FAQ, filtres…)
+    forms/              champs, formulaire de contact, devis en 4 étapes
+    ui/                 bouton, icône, média (photo ou emplacement), Tx (surligne les marqueurs)
+  content/
+    types.ts            types de tout le contenu
+    fr/*.ts             textes et données (pôles, secteurs, réalisations, catalogue, entreprise, pages)
+    news/*.mdx          actualités
+    repository.ts       lecture Sanity au build, avec repli sur fr/*.ts
+    paths.ts            liste des pages de détail à prégénérer
+  lib/                  SEO, formulaires, typographie française, images
+  i18n/                 libellés d'interface (fr.ts) et t()
+  styles/app.css        jetons de design et composants CSS
+scripts/                postbuild (404, sitemap, robots) et serveur de prévisualisation
+studio/                 Sanity Studio (voir studio/README.md)
 ```
 
-## Photographs
+## Ajouter du contenu
 
-`public/` holds the optimised derivatives; the originals live in
-`../nyl-image-originals`. `yarn images:optimise` regenerates the derivatives and
-`yarn images:prune` archives the ones nothing references any more.
+Tout texte passe par `typo()` : apostrophes typographiques, espaces insécables
+avant `: ; ! ?`. On écrit donc normalement (`l'atelier`, `Délai : 3 mois`).
+
+**Une réalisation ou un produit** : dans le Studio Sanity (recommandé), puis
+relancer le build. Sans Sanity, ajouter une entrée à
+`src/content/fr/projects.ts` ou `catalogue.ts` : la page de détail, la carte,
+les filtres et le sitemap suivent automatiquement.
+
+**Une actualité** : créer `src/content/news/mon-article.mdx` :
+
+```mdx
+---
+title: "Titre de l'article"
+date: "2027-01-15"            # entre guillemets : chaîne AAAA-MM-JJ
+category: "Entreprise"        # Chantier | Livraison | Partenariat | Entreprise
+summary: "Une ou deux phrases pour la carte et la meta description."
+photo: "atelier-soudure-assemblage"   # un fichier de src/assets/photos (facultatif)
+alt: "Description de la photo"
+---
+
+Texte en Markdown…
+```
+
+**Une photo** : voir [`PHOTOS-A-FOURNIR.md`](PHOTOS-A-FOURNIR.md). Les photos
+manquantes sont des emplacements décrits ; aucune photo hors sujet n'est utilisée.
+
+**Une langue** : les libellés d'interface sont dans `src/i18n/fr.ts` (un
+`en.ts` de même forme est vérifié par TypeScript). Les contenus sont rangés
+par langue dans `src/content/fr/`. Il reste à ajouter un segment de langue
+aux routes.
+
+## Contenu manquant
+
+Rien n'est inventé. Dans les sources, chaque information manquante porte un
+marqueur `[À COMPLÉTER : …]` ou `[À CONFIRMER]`, recensé dans
+[`CONTENU-A-COMPLETER.md`](CONTENU-A-COMPLETER.md). Le site ne les affiche
+jamais : `typoDeep` (`src/lib/typo.ts`) retire le marqueur d'une phrase et
+masque un champ, une carte ou une section qui n'avait qu'un marqueur.
+
+## Formulaires
+
+Contact et devis envoient en JSON à l'API e-mail existante
+(`VITE_API_URL`, par défaut `https://email-api-mjum.onrender.com`,
+routes `/email/contact` et `/email/quote`). Côté navigateur :
+- validation Zod ;
+- champ piège anti-robot ;
+- délai de 60 s entre deux envois ;
+- message si le serveur (en veille sur Render) tarde à répondre ;
+- saisie conservée en cas d'échec.
+
+**Limites, car le code de l'API n'est pas dans ce dépôt** :
+- la validation et la limitation de débit côté serveur, le destinataire
+  (configuré dans l'API) et les pièces jointes relèvent de l'API ;
+- le formulaire de devis invite donc à envoyer les plans et photos par e-mail.
+
+## Déploiement
+
+Le résultat de `yarn build` (`build/client/`) est un site statique. Il se
+déploie sur Vercel (`vercel.json`) ou sur un hébergement Apache
+(`public/.htaccess`). Les détails, la reconstruction après une publication
+Sanity et les variables d'environnement sont dans
+[`DEPLOYMENT.md`](DEPLOYMENT.md).

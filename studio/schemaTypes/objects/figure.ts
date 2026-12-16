@@ -17,14 +17,14 @@ export const figure = defineType({
       title: "Valeur",
       type: "string",
       description: "Ce qui se lit en gros. Ex. « 12 », « 18 000 », « 24/7 ».",
-      validation: (rule) => rule.required().max(12),
+      validation: (rule) => rule.required().max(24),
     }),
     defineField({
       name: "label",
       title: "Libellé",
       type: "string",
       description: "Ce que la valeur compte. Ex. « machines installées ».",
-      validation: (rule) => rule.required().max(40),
+      validation: (rule) => rule.required().max(60),
     }),
   ],
   preview: {

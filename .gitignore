@@ -36,3 +36,7 @@ studio/exports
 .env
 .env.*
 !.env.example
+
+# React Router build output and generated route types
+/build
+/.react-router
