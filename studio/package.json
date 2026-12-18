@@ -11,7 +11,7 @@
     "start": "sanity start",
     "deploy": "sanity deploy",
     "typecheck": "tsc --noEmit",
-    "import": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/import-content.mjs"
+    "import": "sanity exec scripts/import-content.ts --with-user-token --"
   },
   "dependencies": {
     "@sanity/client": "^8.10.0",

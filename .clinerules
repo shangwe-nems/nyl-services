@@ -1,8 +1,17 @@
 # Design System Rules — DO NOT DEVIATE
 
-- All colors MUST come from tokens in `src/assets/style/global.scss` (or theme file).
-- All spacing MUST use the scale (--space-1 through --space-12). No arbitrary px.
-- Typography MUST use existing type classes/variants.
-- Do NOT introduce new colors, fonts, radii, shadows, or breakpoints.
-- Reuse existing components before creating new ones.
-- If a design requirement cannot be met with existing tokens/components, STOP and ask.
+- Colors come only from the tokens in `src/styles/app.css` (`@theme`):
+  navy-50…950, brand-100…800, paper, sand, stone-200/300/600, ink, amber-400/500,
+  danger-50/700/900. No hex values or Tailwind default palettes (red-*, gray-*…) in components.
+- Text on white or paper uses brand-700 (not brand-600, which fails AA for text);
+  white text sits on brand-700 or navy-700+.
+- Typography: the type scale in `@theme` (text-display, text-h1, text-h2, text-h3, text-lead, body);
+  font-display (Archivo) for headings, Inter for body. No other fonts.
+- Radii: rounded-sm / rounded-md / rounded-lg (4 / 6 / 8 px). Spacing: Tailwind's scale only, no arbitrary px.
+- Reuse components in `src/components` (ButtonLink, Media, Section/SectionHeading, PageHero,
+  CtaBanner, Cards, Blocks…) before creating new ones.
+- Content and copy live in `src/content` (page copy in `fr/pages.ts`, UI labels in `src/i18n/fr.ts`),
+  never inline in JSX. Never invent a fact: use a `[À COMPLÉTER : …]` marker and add it to
+  CONTENU-A-COMPLETER.md. Never use an off-topic photo: use `placeholder(id, description)`.
+- Content must be visible without JavaScript; animations sit behind `prefers-reduced-motion: no-preference`.
+- If a requirement cannot be met with existing tokens/components, STOP and ask.
